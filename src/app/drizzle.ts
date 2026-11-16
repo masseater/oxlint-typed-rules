@@ -1,7 +1,7 @@
 import { configs, rules } from "eslint-plugin-drizzle";
 
-import { plainRules, upstreamPlugin } from "./upstream-plugin.ts";
-import type { UpstreamPlugin } from "./upstream-plugin.ts";
+import { plainRules, upstreamPlugin } from "#/entities/upstream-plugin/index.ts";
+import type { UpstreamPlugin } from "#/entities/upstream-plugin/index.ts";
 
 export type ConfigName = "all" | "recommended";
 

@@ -2,9 +2,13 @@ import eslintReact from "@eslint-react/eslint-plugin";
 import { Array as Arr, Option, Record, String as Str, pipe } from "effect";
 import type { CreateRule, Plugin } from "vite-plus/lint/plugins";
 
-import { rulesOf } from "./config-rules.ts";
-import { isTypedRule, withOptionalTypeInformation, withTypeInformation } from "./typed-rule.ts";
-import type { TypedRule } from "./typed-rule.ts";
+import {
+  isTypedRule,
+  withOptionalTypeInformation,
+  withTypeInformation,
+} from "#/entities/typed-rule/index.ts";
+import type { TypedRule } from "#/entities/typed-rule/index.ts";
+import { rulesOf } from "#/entities/upstream-plugin/index.ts";
 
 export interface Config {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;

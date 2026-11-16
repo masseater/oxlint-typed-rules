@@ -1,7 +1,7 @@
 import tanstackStart from "@tanstack/eslint-plugin-start";
 import type { Plugin } from "vite-plus/lint/plugins";
 
-import { typedRules } from "./typed-rule.ts";
+import { typedRules } from "#/entities/typed-rule/index.ts";
 
 const plugin: Plugin & { readonly meta: { readonly name: string } } = {
   meta: { name: "tanstack-start" },
