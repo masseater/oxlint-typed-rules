@@ -3,10 +3,10 @@ import { SyntaxKind } from "tsrs/ast";
 import type { Node, SourceFile } from "tsrs/ast";
 import type { Context, Location, Range } from "vite-plus/lint/plugins";
 
-import type { CompatSymbol } from "#/shared/lib/compat-symbol.ts";
-import type { CompatType } from "#/shared/lib/compat-type.ts";
-import type { CompatProgram } from "#/shared/lib/compat.ts";
-import { lazily } from "#/shared/lib/memo.ts";
+import type { CompatSymbol } from "#/compat-symbol.ts";
+import type { CompatType } from "#/compat-type.ts";
+import type { CompatProgram } from "#/compat.ts";
+import { lazily } from "#/memo.ts";
 
 export interface RangedNode {
   readonly range: Readonly<Range>;

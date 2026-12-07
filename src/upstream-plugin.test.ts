@@ -3,7 +3,7 @@ import { deepStrictEqual } from "@effect/vitest/utils";
 import upstreamRemotion from "@remotion/eslint-plugin";
 import { Array as Arr, Effect, Layer, Option, Record, String as Str, pipe } from "effect";
 
-import type { Config } from "#/entities/upstream-plugin/index.test.support.ts";
+import type { Config } from "#/upstream-plugin/index.test.support.ts";
 
 import drizzle from "./drizzle.ts";
 import eslintReact from "./react.ts";

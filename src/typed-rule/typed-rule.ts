@@ -1,8 +1,8 @@
 import { Option, Predicate, Record, pipe } from "effect";
 import type { Context, CreateRule, RuleMeta, Visitor } from "vite-plus/lint/plugins";
 
-import { lazily } from "#/shared/lib/memo.ts";
-import { programFor } from "#/shared/lib/program.ts";
+import { lazily } from "#/memo.ts";
+import { programFor } from "#/program.ts";
 
 import { createParserServices } from "./parser-services.ts";
 import type { ParserServices } from "./parser-services.ts";

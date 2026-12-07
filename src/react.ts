@@ -7,9 +7,9 @@ import {
   isTypedRule,
   withOptionalTypeInformation,
   withTypeInformation,
-} from "#/entities/typed-rule/index.ts";
-import type { TypedRule } from "#/entities/typed-rule/index.ts";
-import { rulesOf } from "#/entities/upstream-plugin/index.ts";
+} from "#/typed-rule/index.ts";
+import type { TypedRule } from "#/typed-rule/index.ts";
+import { rulesOf } from "#/upstream-plugin/index.ts";
 
 export interface Config {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
