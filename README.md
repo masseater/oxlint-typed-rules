@@ -1,5 +1,7 @@
-# Typed oxlint rules
+# 型情報つきの oxlint 規則
 
-Lets a rule of an oxlint JS plugin read TypeScript 7 type information, and runs the rules of ESLint plugins that need it, such as TanStack Start, Query and Router, ESLint React and Drizzle, on oxlint alone.
+![型情報つきの oxlint 規則のロゴ](.github/logo.svg)
 
-Each workspace under `libs/` has its own README that names its package and says what it does: the core, one port per ESLint plugin family, and the private package the ports share.
+oxlint の JS プラグインの規則が TypeScript 7 の型情報を読めるようにする。型情報が要る ESLint のルールも、ESLint を入れずに oxlint だけで動かす。
+
+公開しているパッケージは `libs/` の各ワークスペースに置く。名前、入れ方、使い方は各ワークスペースの README.md に書く。
