@@ -15,7 +15,7 @@ catalog:
   cjs-module-lexer: 2.3.0
   fflate: 0.8.4
   validate-npm-package-name: 8.0.0
-  "@r_masseater/msch": 0.189.4
+  "@r_masseater/msch": 0.191.4
   "@r_masseater/node-repo": 0.17.0
   "@r_masseater/quinvaro": 0.2.0
   "@r_masseater/vite-plus-adopt": 0.54.1
@@ -53,9 +53,7 @@ catalogs:
 overrides:
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
-peerDependencyRules:
-  allowAny:
-    - vite
+  "@tanstack/eslint-plugin-start>eslint:peer": ^8.57.0||^9.0.0||^10.0.0 # exit: npm:@tanstack/eslint-plugin-start allows eslint@10
 allowBuilds:
   "@r_masseater/vite-plus-adopt": true
 permissions:
@@ -88,7 +86,6 @@ patchedDependencies:
   eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
   eslint-plugin-react-jsx@^5.30.9: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.9
   oxlint@1.97.0: patches/oxlint@1.97.0.patch # exit: npm:oxlint@>1.97.0
-catalogPrune: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@r_masseater/*"
