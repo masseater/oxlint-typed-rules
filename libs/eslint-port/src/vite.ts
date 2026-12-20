@@ -1,4 +1,8 @@
+import { pathToFileURL } from "node:url";
+
+import { library } from "@r_masseater/msch/library";
 import type { LibraryOptions } from "@r_masseater/msch/library";
+import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { toJson } from "@r_masseater/node-repo/text";
 import type { CheckPackageOptions, CheckResult } from "@r_masseater/vite-plus-adopt/attw";
 import { Array as Arr, Effect, Function, Option, Record as Rec, pipe } from "effect";
@@ -82,11 +86,13 @@ export interface PortOptions {
   readonly include: readonly string[];
 }
 
-/** @hime5 eslint-port.vite.port-settings */
 export type PortSettings = Pick<UserConfig, "plugins" | "resolve" | "test">;
 
 /** @hime5 eslint-port.vite.kept-out */
 const KEPT_OUT = String.raw`effect(?:\/|$)|tsrs\/|@r_masseater\/oxlint-typed-rules(?:\/|$)|@effect\/platform-node-shared(?:\/|$)`;
+
+/** @hime5 eslint-port.vite.fixture-inputs */
+const FIXTURE_INPUTS = ["!.fixtures", "!.fixtures/**"];
 
 export const portPack = (directory: string): LibraryOptions => ({
   directory,
@@ -101,14 +107,32 @@ export const portPack = (directory: string): LibraryOptions => ({
   attw: { module: attwModule, profile: "esm-only", level: "error" },
 });
 
-export const portSettings = ({
-  upstreamPlugins,
-  aliases = [],
-  inline,
-  include,
-}: PortOptions): PortSettings => ({
+/** @hime5 eslint-port.vite.port-tasks */
+export const portTasks = {
+  build: { command: "vp pack", cache: { input: [...LOCKED.input, ...FIXTURE_INPUTS] } },
+  test: { command: "vp test run", dependsOn: ["build"], cache: LOCKED },
+  size: { command: "size-limit", dependsOn: ["build"] },
+};
+
+const aliasesOf =
+  (directory: string) =>
+  (
+    aliases: NonNullable<PortOptions["aliases"]>,
+  ): readonly { find: string; replacement: string }[] =>
+    pipe(
+      aliases,
+      Arr.map(({ find, replacement }) => ({
+        find,
+        replacement: new URL(replacement, pathToFileURL(`${directory}/`)).pathname,
+      })),
+    );
+
+export const portSettings = (
+  directory: string,
+  { upstreamPlugins, aliases = [], inline, include }: PortOptions,
+): PortSettings => ({
   plugins: [...upstreamPlugins, typescriptDefault],
-  resolve: { alias: [...shimAliases, ...testAliases, ...aliases] },
+  resolve: { alias: [...shimAliases, ...testAliases, ...aliasesOf(directory)(aliases)] },
   test: {
     isolate: false,
     globals: true,
@@ -117,3 +141,13 @@ export const portSettings = ({
     include: [...include],
   },
 });
+
+export const portConfig = (
+  directory: string,
+  options: PortOptions,
+): Promise<PortSettings & Pick<UserConfig, "pack">> =>
+  Effect.runPromise(
+    Effect.promise(() => library(portPack(directory))).pipe(
+      Effect.andThen((pack) => Effect.succeed({ ...portSettings(directory, options), pack })),
+    ),
+  );

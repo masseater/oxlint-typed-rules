@@ -5,6 +5,7 @@
   "description": "The shared parts of the packages that run ESLint plugins as oxlint JS plugins: the plugin wrapper, the TypeScript 7 stand-ins for typescript, ts-api-utils and typescript-eslint, and the test adapters for the upstream tests.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "imports": {
     "#/*": "./src/*"
   },
@@ -20,7 +21,6 @@
     "@andrewbranch/untar.js": "catalog:",
     "@effect/vitest": "catalog:",
     "@loaderkit/resolve": "catalog:",
-    "@r_masseater/msch": "catalog:",
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/vite-plus-adopt": "catalog:",
     "@types/node": "catalog:",

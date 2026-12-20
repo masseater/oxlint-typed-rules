@@ -8,7 +8,6 @@ export default defineConfig({
         "src/ts-compat.ts",
         "src/typescript-eslint-utils.ts",
       ],
-      ignoreDependencies: ["@typescript-eslint/typescript-estree"],
     },
   },
 });
