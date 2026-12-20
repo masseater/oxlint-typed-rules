@@ -71,6 +71,7 @@
     "cjs-module-lexer": "catalog:",
     "combinate": "catalog:",
     "effect": "catalog:stack",
+    "eslint": "catalog:",
     "fflate": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
