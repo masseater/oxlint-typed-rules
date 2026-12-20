@@ -299,7 +299,6 @@ catalogs:
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
   glob@>=13.0.5 <=14.0.5: ^14.0.6
-  '@tanstack/eslint-plugin-start>eslint:peer': ^8.57.0||^9.0.0||^10.0.0
 
 packageExtensionsChecksum: sha256-KTTCnDWFSoicexTSXYU2jOOWhIxm8/NZt0PkKGtxdus=
 
@@ -2264,7 +2263,7 @@ packages:
   '@tanstack/eslint-plugin-start@0.1.0':
     resolution: {integrity: sha512-7Dz5NAO9h9fSw+W5cl2wTd452Owq5J6OHhfmz4hsp+tYM8kMteKX1sZPRL+9ASvGQYgOAQuMub3oBLp8yi2fag==}
     peerDependencies:
-      eslint: ^8.57.0||^9.0.0||^10.0.0
+      eslint: ^8.57.0 || ^9.0.0
       typescript: '>=4.7.0'
 
   '@tanstack/intent@0.5.7':
