@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/oxlint-typed-rules-react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Run the rules of @eslint-react/eslint-plugin, including the ones that need type information, as an oxlint JS plugin on TypeScript 7.",
   "keywords": [
     "eslint-react",
