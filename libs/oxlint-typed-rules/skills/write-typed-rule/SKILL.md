@@ -1,6 +1,6 @@
 ---
 name: write-typed-rule
-description: Use when writing a new oxlint or `vp lint` rule that must know the TypeScript type or symbol of an expression, such as reporting a call by what its argument's type is rather than by its spelling, with @r_masseater/oxlint-typed-rules. Covers withTypeInformation, TypedContext and ParserServices, reading types through the TypeScript 7 (tsrs) checker, and the failures of an unwrapped rule. Enabling the TanStack, Drizzle, Remotion or ESLint React rules that the package already ports is a separate task.
+description: Use when writing a new oxlint or `vp lint` rule that must know the TypeScript type or symbol of an expression, such as reporting a call by what its argument's type is rather than by its spelling, with @r_masseater/oxlint-typed-rules. Covers withTypeInformation, TypedContext and ParserServices, reading types through the TypeScript 7 (tsrs) checker, and the failures of an unwrapped rule. Enabling the TanStack, Drizzle or ESLint React rules that the sibling packages already port is a separate task.
 ---
 
 # write-typed-rule
@@ -8,10 +8,11 @@ description: Use when writing a new oxlint or `vp lint` rule that must know the 
 oxlint gives a JS plugin rule no type information: `context.sourceCode.parserServices` is an empty object.
 `withTypeInformation` from `@r_masseater/oxlint-typed-rules` wraps a rule so that, for each linted file, the rule's context carries `parserServices` backed by a TypeScript 7 program built with `tsrs`.
 
-## 前提
+## Requirements
 
-- <skill:@r_masseater/oxlint-typed-rules#add-ported-rules> covers installing the package with its peers `tsrs` and `effect`, registering a plugin in `jsPlugins`, and how the program for each file is found.
-- Sources: [typed-rule.ts](../../src/typed-rule/typed-rule.ts), [parser-services.ts](../../src/typed-rule/parser-services.ts), [compat.ts](../../src/compat.ts), [compat-type.ts](../../src/compat-type.ts), [compat-symbol.ts](../../src/compat-symbol.ts), [index.ts](../../src/index.ts)
+- Install the package as a dev dependency together with its peers `tsrs` (the TypeScript 7 compiler) and `effect`: `vp add -D @r_masseater/oxlint-typed-rules tsrs effect`.
+- For each linted file the package asks `tsrs` for the project that owns it, the `tsconfig.json` that includes the file, and `tsrs` falls back to a project of its own when none does. Imports between files resolve through that project. When the text oxlint lints differs from the file on disk, that text replaces the file in the program, so unsaved editor buffers are checked as typed.
+- When oxlint already has the rule of the same name built in, or runs it through tsgolint (the `typescript/` rules such as `no-floating-promises`), enable that one instead. With tsgolint enabled as well, type information is built twice and memory grows by that much.
 
 ## Setup
 
@@ -169,3 +170,10 @@ A union such as `Map<string, number> | undefined` has no symbol, so `getSymbol()
 1. Lint a file with one case the rule must report and one it must leave alone. The report names the rule as `<meta.name>(<rule>)`.
 2. An `Error running JS plugin` line names the failing call: a `... is not a function` on a `parserServices` member means the rule is not wrapped, and on a type method means a `typescript` or `tsrs` method was called on the compat type.
 3. No report and no error: check the case's type with `services.program.getTypeChecker().typeToString(type)` in a temporary report message; a union or alias often explains the miss.
+
+## 出典
+
+- [typed-rule.ts](../../src/typed-rule/typed-rule.ts)
+- [parser-services.ts](../../src/typed-rule/parser-services.ts)
+- [compat.ts](../../src/compat.ts), [compat-type.ts](../../src/compat-type.ts), [compat-symbol.ts](../../src/compat-symbol.ts)
+- [index.ts](../../src/index.ts)

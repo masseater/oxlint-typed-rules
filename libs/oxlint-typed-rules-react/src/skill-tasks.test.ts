@@ -1,0 +1,77 @@
+import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
+import { layer } from "@effect/vitest";
+import {
+  TIMEOUT,
+  expectPlaces,
+  gradeCandidate,
+  lintConfigOf,
+  lintedPlaces,
+  messageOf,
+  writeConfig,
+  writeProject,
+} from "@r_masseater/eslint-port/skill-grading";
+import type { GradeError, Services } from "@r_masseater/eslint-port/skill-grading";
+import { Effect } from "effect";
+import { expect } from "vite-plus/test";
+
+import {
+  ADD_REACT_RULES_EXPECTED,
+  ADD_REACT_RULES_PROJECT,
+  ADD_REACT_RULES_SOLUTIONS,
+  ADD_REACT_RULES_TASK,
+} from "./skill-tasks.test.fixture.ts";
+
+/** @hime5 oxlint-typed-rules-react.test.skill-tasks.package-directory */
+const PACKAGE_DIRECTORY = new URL("..", import.meta.url).pathname;
+
+/** @hime5 oxlint-typed-rules-react.test.skill-tasks.core-directory */
+const CORE_DIRECTORY = new URL(
+  ".",
+  import.meta.resolve("@r_masseater/oxlint-typed-rules/package.json"),
+).pathname;
+
+const grade = (solution: string): Effect.Effect<void, GradeError, Services> =>
+  Effect.scoped(
+    Effect.gen(function* gradeSolution() {
+      const project = yield* writeProject(
+        { ...ADD_REACT_RULES_PROJECT, "lint.config.ts": solution },
+        [PACKAGE_DIRECTORY, CORE_DIRECTORY],
+      );
+      const config = yield* lintConfigOf(project);
+      yield* writeConfig(project, config);
+      const places = yield* lintedPlaces(project, ["@eslint-react"], PACKAGE_DIRECTORY);
+      yield* expectPlaces(places, ADD_REACT_RULES_EXPECTED);
+    }),
+  );
+
+layer(nodeServicesLayer)("skill task: add-react-rules", (it) => {
+  it.effect(
+    "states the task",
+    () =>
+      Effect.sync(() => {
+        expect(ADD_REACT_RULES_TASK).toContain("key");
+      }),
+    TIMEOUT,
+  );
+
+  it.effect("accepts the plugins", () => grade(ADD_REACT_RULES_SOLUTIONS.correct), TIMEOUT);
+
+  it.effect(
+    "grades the module in OXLINT_TYPED_RULES_REACT_CANDIDATE",
+    () => gradeCandidate("OXLINT_TYPED_RULES_REACT_CANDIDATE", grade),
+    TIMEOUT,
+  );
+});
+
+layer(nodeServicesLayer)("skill task: add-react-rules, rejected solutions", (it) => {
+  it.effect(
+    "rejects a renamed plugin",
+    () =>
+      Effect.gen(function* rejected() {
+        const message = yield* messageOf(grade(ADD_REACT_RULES_SOLUTIONS.renamedPlugin));
+
+        expect(message).toContain("Plugin '@eslint-react' not found");
+      }),
+    TIMEOUT,
+  );
+});

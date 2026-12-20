@@ -1,0 +1,93 @@
+{
+  "name": "@r_masseater/oxlint-typed-rules-drizzle",
+  "version": "0.1.0",
+  "description": "Run the rules of eslint-plugin-drizzle as an oxlint JS plugin on TypeScript 7.",
+  "keywords": [
+    "drizzle",
+    "oxlint",
+    "oxlint-plugin",
+    "tanstack-intent",
+    "typescript"
+  ],
+  "homepage": "https://github.com/masseater/oxlint-typed-rules/tree/main/libs/oxlint-typed-rules-drizzle#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/oxlint-typed-rules/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/oxlint-typed-rules.git",
+    "directory": "libs/oxlint-typed-rules-drizzle"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@andrewbranch/untar.js": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@loaderkit/resolve": "catalog:",
+    "@r_masseater/eslint-port": "workspace:*",
+    "@r_masseater/node-repo": "catalog:",
+    "@r_masseater/oxlint-typed-rules": "workspace:*",
+    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "@typescript-eslint/types": "catalog:",
+    "@typescript-eslint/typescript-estree": "catalog:",
+    "@typescript-eslint/utils": "catalog:",
+    "cjs-module-lexer": "catalog:",
+    "effect": "catalog:stack",
+    "eslint": "catalog:",
+    "eslint-plugin-drizzle": "catalog:",
+    "fflate": "catalog:",
+    "publint": "catalog:",
+    "size-limit": "catalog:",
+    "tsrs": "catalog:stack",
+    "validate-npm-package-name": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@r_masseater/oxlint-typed-rules": "workspace:*",
+    "effect": "^4.1.0",
+    "tsrs": ">=7.1.0-beta.tsrs5"
+  },
+  "size-limit": [
+    {
+      "name": "drizzle",
+      "path": "dist/index.mjs",
+      "limit": "8750 B"
+    }
+  ],
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "upstream": {
+    "npm:eslint-plugin-drizzle": {
+      "reviewed": "0.2.3",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 0.2.3."
+    }
+  }
+}

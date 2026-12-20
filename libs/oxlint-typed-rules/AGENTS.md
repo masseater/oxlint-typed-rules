@@ -1,6 +1,6 @@
 # @r_masseater/oxlint-typed-rules
 
-This workspace runs ESLint rules that need type information as oxlint plugins on TypeScript 7.
+This workspace is the core: it lets an oxlint JS plugin rule read TypeScript 7 type information, through `withTypeInformation`, `parserServices` and the compat types over the `tsrs` checker.
 
-Keep the upstream tests in `upstream/` unchanged and make them all pass.
+It knows nothing about any ESLint plugin. The ports of ESLint plugins are the sibling packages `@r_masseater/oxlint-typed-rules-tanstack`, `-react` and `-drizzle`, which take this package as a peer.
 This package and `@r_masseater/oxlint-plugin-decision` stay separate packages; do not propose merging them.

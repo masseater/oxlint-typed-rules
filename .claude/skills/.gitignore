@@ -1,0 +1,24 @@
+# pnpm
+/configure-checks
+/configure-msch-workspace
+/count-export-usage
+/edit-package-manifests
+/embed-text-locally
+/fallow
+/fallow-setup
+/fix-msch-findings
+/generate-rust-types
+/import-custom-format
+/install-agent-skills
+/install-cli-tools
+/read-path-strings
+/release-msch-workspace
+/reuse-portable-helpers
+/run-commands
+/run-effect-main
+/set-up-msch-repository
+/wire-git-hooks
+/write-actions-steps
+/write-hook-scripts
+/write-typed-rule
+# pnpm end

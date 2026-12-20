@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["src", "upstream", "vite.config.ts"],
+  "exclude": ["upstream/react/**/*.spec.ts", "upstream/react/testing"]
+}

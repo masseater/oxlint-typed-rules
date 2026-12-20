@@ -1,0 +1,123 @@
+{
+  "name": "@r_masseater/oxlint-typed-rules-tanstack",
+  "version": "0.1.0",
+  "description": "Run the rules of TanStack Start, TanStack Query and TanStack Router, including the ones that need type information, as oxlint JS plugins on TypeScript 7.",
+  "keywords": [
+    "oxlint",
+    "oxlint-plugin",
+    "tanstack-intent",
+    "tanstack-query",
+    "tanstack-router",
+    "tanstack-start",
+    "typescript"
+  ],
+  "homepage": "https://github.com/masseater/oxlint-typed-rules/tree/main/libs/oxlint-typed-rules-tanstack#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/oxlint-typed-rules/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/oxlint-typed-rules.git",
+    "directory": "libs/oxlint-typed-rules-tanstack"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./query": "./src/query.ts",
+    "./router": "./src/router.ts",
+    "./start": "./src/start.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./query": "./dist/query.mjs",
+      "./router": "./dist/router.mjs",
+      "./start": "./dist/start.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@andrewbranch/untar.js": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@loaderkit/resolve": "catalog:",
+    "@r_masseater/eslint-port": "workspace:*",
+    "@r_masseater/node-repo": "catalog:",
+    "@r_masseater/oxlint-typed-rules": "workspace:*",
+    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@tanstack/eslint-plugin-query": "catalog:",
+    "@tanstack/eslint-plugin-router": "catalog:",
+    "@tanstack/eslint-plugin-start": "catalog:",
+    "@tsconfig/strictest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "@typescript-eslint/types": "catalog:",
+    "@typescript-eslint/typescript-estree": "catalog:",
+    "@typescript-eslint/utils": "catalog:",
+    "cjs-module-lexer": "catalog:",
+    "combinate": "catalog:",
+    "effect": "catalog:stack",
+    "fflate": "catalog:",
+    "publint": "catalog:",
+    "size-limit": "catalog:",
+    "tsrs": "catalog:stack",
+    "validate-npm-package-name": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@r_masseater/oxlint-typed-rules": "workspace:*",
+    "effect": "^4.1.0",
+    "tsrs": ">=7.1.0-beta.tsrs5"
+  },
+  "size-limit": [
+    {
+      "name": "query",
+      "path": "dist/query.mjs",
+      "limit": "9600 B"
+    },
+    {
+      "name": "router",
+      "path": "dist/router.mjs",
+      "limit": "9300 B"
+    },
+    {
+      "name": "start",
+      "path": "dist/start.mjs",
+      "limit": "20300 B"
+    }
+  ],
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "upstream": {
+    "npm:@tanstack/eslint-plugin-query": {
+      "reviewed": "5.105.3",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 5.105.3."
+    },
+    "npm:@tanstack/eslint-plugin-router": {
+      "reviewed": "1.163.0",
+      "verdict": "changed",
+      "reason": "The rules and configs of 1.163.0 are ported except prefer-structural-sharing, which needs type information and fails 94 of its upstream tests here; its upstream test also loads @typescript-eslint/rule-tester and the TanStack Router monorepo sources, so it is left out."
+    },
+    "npm:@tanstack/eslint-plugin-start": {
+      "reviewed": "0.1.0",
+      "verdict": "adopted",
+      "reason": "The 2 rules are ported from 0.1.0."
+    }
+  }
+}

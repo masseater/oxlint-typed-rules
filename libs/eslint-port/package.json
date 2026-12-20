@@ -1,0 +1,40 @@
+{
+  "name": "@r_masseater/eslint-port",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shared parts of the packages that run ESLint plugins as oxlint JS plugins: the plugin wrapper, the TypeScript 7 stand-ins for typescript, ts-api-utils and typescript-eslint, and the test adapters for the upstream tests.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./packed-compat": "./src/packed-compat.ts",
+    "./rule-modules": "./src/rule-modules.ts",
+    "./skill-grading": "./src/skill-grading.ts",
+    "./test-cases": "./src/test-cases.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "devDependencies": {
+    "@andrewbranch/untar.js": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@loaderkit/resolve": "catalog:",
+    "@r_masseater/msch": "catalog:",
+    "@r_masseater/node-repo": "catalog:",
+    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript-eslint/types": "catalog:",
+    "@typescript-eslint/typescript-estree": "catalog:",
+    "@typescript-eslint/utils": "catalog:",
+    "cjs-module-lexer": "catalog:",
+    "effect": "catalog:stack",
+    "fflate": "catalog:",
+    "tsrs": "catalog:stack",
+    "validate-npm-package-name": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}
