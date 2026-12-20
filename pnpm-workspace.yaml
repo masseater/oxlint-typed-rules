@@ -53,9 +53,6 @@ catalogs:
 overrides:
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
-peerDependencyRules:
-  allowAny:
-    - vite
 allowBuilds:
   "@r_masseater/vite-plus-adopt": true
 permissions:
@@ -88,7 +85,6 @@ patchedDependencies:
   eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
   eslint-plugin-react-jsx@^5.30.9: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.9
   oxlint@1.97.0: patches/oxlint@1.97.0.patch # exit: npm:oxlint@>1.97.0
-catalogPrune: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@r_masseater/*"
