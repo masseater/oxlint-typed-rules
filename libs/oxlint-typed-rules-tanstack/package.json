@@ -106,9 +106,9 @@
   },
   "upstream": {
     "npm:@tanstack/eslint-plugin-query": {
-      "reviewed": "5.105.3",
+      "reviewed": "5.108.9",
       "verdict": "adopted",
-      "reason": "All rules and configs are ported from 5.105.3."
+      "reason": "All rules, configs and tests are the ones of 5.108.9, which changes only the order of imports since 5.105.3."
     },
     "npm:@tanstack/eslint-plugin-router": {
       "reviewed": "1.163.0",
