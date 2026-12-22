@@ -1,12 +1,12 @@
 import { Match, Option, String as Str } from "effect";
 
 /** @hime5 eslint-port.rule-modules.resolution */
-export type Resolution =
+type Resolution =
   | { readonly type: "virtual"; readonly payload: string }
   | { readonly type: "file"; readonly path: string };
 
 /** @hime5 eslint-port.rule-modules.upstream-modules */
-export interface UpstreamModules {
+interface UpstreamModules {
   readonly name: string;
   readonly resolve: (id: string, importer: string) => Option.Option<Resolution>;
   readonly load: (payload: string) => string;
@@ -22,7 +22,7 @@ export const afterPrefix = (prefix: string, id: string): Option.Option<string> =
   );
 
 /** @hime5 eslint-port.rule-modules.vite-plugin */
-export interface UpstreamPlugin {
+interface UpstreamPlugin {
   readonly name: string;
   readonly enforce: "pre";
   readonly resolveId: (id: string, importer: string | undefined) => string | undefined;

@@ -1,16 +1,15 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import {
-  TIMEOUT,
   expectPlaces,
   gradeCandidate,
   lintConfigOf,
   lintedPlaces,
   messageOf,
+  timeout,
   writeConfig,
   writeProject,
 } from "@r_masseater/eslint-port/skill-grading";
-import type { GradeError, Services } from "@r_masseater/eslint-port/skill-grading";
 import { Effect } from "effect";
 import { expect } from "vite-plus/test";
 
@@ -20,6 +19,10 @@ import {
   ADD_DRIZZLE_RULES_SOLUTIONS,
   ADD_DRIZZLE_RULES_TASK,
 } from "./skill-tasks.test.fixture.ts";
+
+type GradeError = Effect.Error<ReturnType<typeof expectPlaces>>;
+
+type Services = Effect.Services<ReturnType<typeof lintedPlaces>>;
 
 /** @hime5 oxlint-typed-rules-drizzle.test.skill-tasks.package-directory */
 const PACKAGE_DIRECTORY = new URL("..", import.meta.url).pathname;
@@ -51,15 +54,15 @@ layer(nodeServicesLayer)("skill task: add-drizzle-rules", (it) => {
       Effect.sync(() => {
         expect(ADD_DRIZZLE_RULES_TASK).toContain("where");
       }),
-    TIMEOUT,
+    timeout(),
   );
 
-  it.effect("accepts the plugins", () => grade(ADD_DRIZZLE_RULES_SOLUTIONS.correct), TIMEOUT);
+  it.effect("accepts the plugins", () => grade(ADD_DRIZZLE_RULES_SOLUTIONS.correct), timeout());
 
   it.effect(
     "grades the module in OXLINT_TYPED_RULES_DRIZZLE_CANDIDATE",
     () => gradeCandidate("OXLINT_TYPED_RULES_DRIZZLE_CANDIDATE", grade),
-    TIMEOUT,
+    timeout(),
   );
 });
 
@@ -72,6 +75,6 @@ layer(nodeServicesLayer)("skill task: add-drizzle-rules, rejected solutions", (i
 
         expect(message).toContain("src/db.ts:11 drizzle(enforce-delete-with-where)");
       }),
-    TIMEOUT,
+    timeout(),
   );
 });

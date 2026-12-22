@@ -1,6 +1,6 @@
 ---
 name: write-typed-rule
-description: Use when writing a new oxlint or `vp lint` rule that must know the TypeScript type or symbol of an expression, such as reporting a call by what its argument's type is rather than by its spelling, with @r_masseater/oxlint-typed-rules. Covers withTypeInformation, TypedContext and ParserServices, reading types through the TypeScript 7 (tsrs) checker, and the failures of an unwrapped rule. Enabling the TanStack, Drizzle or ESLint React rules that the sibling packages already port is a separate task.
+description: Use when writing a new oxlint or `vp lint` rule that must know the TypeScript type or symbol of an expression, such as reporting a call by what its argument's type is rather than by its spelling, with @r_masseater/oxlint-typed-rules. Covers withTypeInformation, the context and parserServices it gives a rule, reading types through the TypeScript 7 (tsrs) checker, and the failures of an unwrapped rule. Enabling the TanStack, Drizzle or ESLint React rules that the sibling packages already port is a separate task.
 ---
 
 # write-typed-rule
@@ -20,8 +20,11 @@ A plugin file whose rule reports `JSON.stringify` on a `Map` or `Set`, which ser
 
 ```ts
 import { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
-import type { ParserServices, TypedContext } from "@r_masseater/oxlint-typed-rules";
 import type { ESTree, Plugin, Visitor } from "vite-plus/lint/plugins";
+
+type TypedContext = Parameters<Parameters<typeof withTypeInformation>[0]["create"]>[0];
+
+type ParserServices = NonNullable<TypedContext["sourceCode"]["parserServices"]>;
 
 type CheckedType = ReturnType<ParserServices["getTypeAtLocation"]>;
 

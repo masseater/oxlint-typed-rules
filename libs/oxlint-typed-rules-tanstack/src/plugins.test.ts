@@ -1,15 +1,14 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import { deepStrictEqual } from "@effect/vitest/utils";
-import type { UpstreamPlugin } from "@r_masseater/eslint-port";
+import type { upstreamPlugin } from "@r_masseater/eslint-port";
 import { bundlesTheCompatLayerForTypescript } from "@r_masseater/eslint-port/packed-compat";
 import { Array as Arr, Effect, Layer, Option, Record, String as Str, pipe } from "effect";
 
 import tanstackQuery from "./query.ts";
 import tanstackRouter from "./router.ts";
 
-/** @hime5 oxlint-typed-rules-tanstack.test.plugins.config */
-type Config = UpstreamPlugin<string>["configs"][string];
+type Config = ReturnType<typeof upstreamPlugin<string>>["configs"][string];
 
 /** @hime5 oxlint-typed-rules-tanstack.test.plugins.configs */
 type Configs = Readonly<Record<string, Config>>;

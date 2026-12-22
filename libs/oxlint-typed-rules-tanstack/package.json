@@ -13,7 +13,7 @@
   ],
   "homepage": "https://github.com/masseater/oxlint-typed-rules/tree/main/libs/oxlint-typed-rules-tanstack#readme",
   "bugs": {
-    "url": "https://github.com/masseater/oxlint-typed-rules/issues"
+    "url": "https://github.com/masseater/masseater.dev/issues"
   },
   "license": "MIT",
   "repository": {
@@ -49,14 +49,13 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@andrewbranch/untar.js": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@loaderkit/resolve": "catalog:",
     "@r_masseater/eslint-port": "workspace:*",
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/oxlint-typed-rules": "workspace:*",
-    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@r_masseater/quinvaro": "catalog:",
+    "@r_masseater/vpa-attw": "catalog:",
     "@size-limit/file": "catalog:",
     "@tanstack/eslint-plugin-query": "catalog:",
     "@tanstack/eslint-plugin-router": "catalog:",
@@ -68,15 +67,12 @@
     "@typescript-eslint/types": "catalog:",
     "@typescript-eslint/typescript-estree": "catalog:",
     "@typescript-eslint/utils": "catalog:",
-    "cjs-module-lexer": "catalog:",
     "combinate": "catalog:",
     "effect": "catalog:stack",
     "eslint": "catalog:",
-    "fflate": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
     "tsrs": "catalog:stack",
-    "validate-npm-package-name": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {

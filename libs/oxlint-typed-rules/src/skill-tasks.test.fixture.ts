@@ -45,8 +45,11 @@ export const WRITE_TYPED_RULE_EXPECTED: readonly string[] = [
 
 /** @hime5 oxlint-typed-rules.test.skill-tasks.write-typed-rule-header */
 const RULE_HEADER = `import { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
-import type { ParserServices, TypedContext } from "@r_masseater/oxlint-typed-rules";
 import type { ESTree, Plugin, Visitor } from "vite-plus/lint/plugins";
+
+type TypedContext = Parameters<Parameters<typeof withTypeInformation>[0]["create"]>[0];
+
+type ParserServices = NonNullable<TypedContext["sourceCode"]["parserServices"]>;
 
 type CheckedType = ReturnType<ParserServices["getTypeAtLocation"]>;
 

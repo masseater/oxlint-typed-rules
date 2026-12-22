@@ -1,9 +1,8 @@
 import { plainRules, upstreamPlugin } from "@r_masseater/eslint-port";
-import type { UpstreamPlugin } from "@r_masseater/eslint-port";
 import tanstackRouter from "@tanstack/eslint-plugin-router";
 
 /** @hime5 oxlint-typed-rules-tanstack.router.config-name */
-export type ConfigName =
+type ConfigName =
   | "recommended"
   | "flat/recommended"
   | "react-recommended"
@@ -12,7 +11,7 @@ export type ConfigName =
   | "flat/react-recommended-type-checked";
 
 /** @hime5 oxlint-typed-rules-tanstack.router.plugin */
-const plugin: UpstreamPlugin<ConfigName> = upstreamPlugin(
+const plugin: ReturnType<typeof upstreamPlugin<ConfigName>> = upstreamPlugin(
   "tanstack-router",
   tanstackRouter,
   plainRules,

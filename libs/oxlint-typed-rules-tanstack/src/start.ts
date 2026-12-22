@@ -1,4 +1,4 @@
-import { usageMeter } from "@r_masseater/node-repo/usage-meter";
+import { usageMeter } from "@r_masseater/node-repo/usage";
 import { typedRules } from "@r_masseater/oxlint-typed-rules";
 import tanstackStart from "@tanstack/eslint-plugin-start";
 import type { Plugin } from "vite-plus/lint/plugins";

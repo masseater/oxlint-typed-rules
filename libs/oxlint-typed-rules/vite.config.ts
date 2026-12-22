@@ -1,6 +1,6 @@
-import { attwModule } from "@r_masseater/eslint-port/vite";
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
+import * as attw from "@r_masseater/vpa-attw/module";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -12,21 +12,27 @@ export default defineConfig({
       verify: { command: [], dependsOn: ["size"] },
       build: {
         command: "vp pack",
-        cache: { input: LOCKED.input },
+        cache: { input: lockedCache().input },
       },
-      test: { command: "vp test run", dependsOn: ["build"], cache: LOCKED },
+      test: { command: "vp test run", dependsOn: ["build"], cache: lockedCache() },
       size: { command: "size-limit", dependsOn: ["build"] },
     },
   },
   pack: await library({
     directory: import.meta.dirname,
-    inputOptions: { experimental: { attachDebugInfo: "none" } },
+    inputOptions: {
+      experimental: { attachDebugInfo: "none" },
+      treeshake: {
+        propertyReadSideEffects: false,
+        manualPureFunctions: ["Function", "Schema", "pipe"],
+      },
+    },
     deps: {
       alwaysBundle: [/^(?!effect(?:\/|$)|tsrs\/|@effect\/platform-node-shared(?:\/|$))/u],
       neverBundle: [/^(?:effect(?:\/|$)|tsrs\/|@effect\/platform-node-shared(?:\/|$))/u],
     },
     dts: { generator: "oxc" },
-    attw: { module: attwModule, profile: "esm-only", level: "error" },
+    attw: { module: attw, profile: "esm-only", level: "error" },
   }),
   test: {
     isolate: false,
