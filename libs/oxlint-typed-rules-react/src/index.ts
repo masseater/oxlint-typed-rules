@@ -1,22 +1,23 @@
 import eslintReact from "@eslint-react/eslint-plugin";
 import { rulesOf } from "@r_masseater/eslint-port";
-import { usageMeter } from "@r_masseater/node-repo/usage-meter";
+import { usageMeter } from "@r_masseater/node-repo/usage";
 import {
   isTypedRule,
   withOptionalTypeInformation,
   withTypeInformation,
 } from "@r_masseater/oxlint-typed-rules";
-import type { TypedRule } from "@r_masseater/oxlint-typed-rules";
 import { Array as Arr, Option, Record, String as Str, pipe } from "effect";
 import type { CreateRule, Plugin } from "vite-plus/lint/plugins";
 
+type TypedRule = Parameters<typeof withOptionalTypeInformation>[0];
+
 /** @hime5 oxlint-typed-rules-react.config */
-export interface Config {
+interface Config {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
 }
 
 /** @hime5 oxlint-typed-rules-react.config-name */
-export type ConfigName =
+type ConfigName =
   | "all"
   | "disable-conflict-eslint-plugin-react"
   | "disable-conflict-eslint-plugin-react-hooks"
@@ -42,10 +43,10 @@ export type ConfigName =
   | "x";
 
 /** @hime5 oxlint-typed-rules-react.configs-type */
-export type Configs = Readonly<Record<ConfigName, Config>>;
+type Configs = Readonly<Record<ConfigName, Config>>;
 
 /** @hime5 oxlint-typed-rules-react.react-plugin */
-export type ReactPlugin = Plugin & {
+type ReactPlugin = Plugin & {
   readonly meta: { readonly name: string };
   readonly configs: Configs;
 };

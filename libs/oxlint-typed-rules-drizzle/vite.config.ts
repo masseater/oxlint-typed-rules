@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   run: {
-    tasks: { ...portTasks, verify: { command: [], dependsOn: ["size"] } },
+    tasks: { ...portTasks(), verify: { command: [], dependsOn: ["size"] } },
   },
   ...(await portConfig(import.meta.dirname, {
     upstreamPlugins,

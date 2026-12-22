@@ -1,4 +1,4 @@
-import { toJson } from "@r_masseater/node-repo/text";
+import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr } from "effect";
 import type { RuleTester } from "vite-plus/lint/plugins-dev";
 

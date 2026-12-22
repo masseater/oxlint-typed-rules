@@ -1,12 +1,13 @@
 import { pathToFileURL } from "node:url";
 
 import { library } from "@r_masseater/msch/library";
-import type { LibraryOptions } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
-import { toJson } from "@r_masseater/node-repo/text";
-import type { CheckPackageOptions, CheckResult } from "@r_masseater/vite-plus-adopt/attw";
-import { Array as Arr, Effect, Function, Option, Record as Rec, pipe } from "effect";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
+import { toJson } from "@r_masseater/quinvaro";
+import * as attw from "@r_masseater/vpa-attw/module";
+import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
+
+type LibraryOptions = Parameters<typeof library>[0];
 
 const local = (path: string): string => new URL(path, import.meta.url).pathname;
 
@@ -26,7 +27,7 @@ const TYPESCRIPT_DEFAULT_MODULE = moduleSource(
 );
 
 /** @hime5 eslint-port.vite.shims */
-export const shims: Readonly<Record<string, string>> = {
+const SHIMS: Readonly<Record<string, string>> = {
   "ts-api-utils": local("ts-api-utils.ts"),
   "@typescript-eslint/utils": local("typescript-eslint-utils.ts"),
   "@typescript-eslint/typescript-estree": local(
@@ -35,8 +36,8 @@ export const shims: Readonly<Record<string, string>> = {
 };
 
 /** @hime5 eslint-port.vite.shim-aliases */
-export const shimAliases = pipe(
-  Rec.toEntries(shims),
+const shimAliases = pipe(
+  Rec.toEntries(SHIMS),
   Arr.map(([name, replacement]) => ({
     find: new RegExp(`^${name}$`, "u"),
     replacement,
@@ -44,7 +45,7 @@ export const shimAliases = pipe(
 );
 
 /** @hime5 eslint-port.vite.typescript-default-plugin */
-export const typescriptDefault = {
+const typescriptDefault = {
   name: "typescript-default-export",
   enforce: "pre",
   resolveId: (id: string): string | undefined =>
@@ -56,37 +57,20 @@ export const typescriptDefault = {
 } as const;
 
 /** @hime5 eslint-port.vite.test-aliases */
-export const testAliases = [
+const testAliases = [
   { find: "@typescript-eslint/rule-tester", replacement: local("../upstream/rule-tester.ts") },
   { find: "vitest", replacement: "vite-plus/test" },
 ] as const;
 
-const checkWithVpTools = (
-  tarball: Uint8Array,
-  options: CheckPackageOptions,
-): Effect.Effect<CheckResult> =>
-  Effect.promise(() => import("@r_masseater/vite-plus-adopt/attw")).pipe(
-    Effect.flatMap((attw) =>
-      Effect.promise(() => attw.checkPackage(attw.createPackageFromTarballData(tarball), options)),
-    ),
-  );
-
-/** @hime5 eslint-port.vite.attw-module */
-export const attwModule = {
-  createPackageFromTarballData: Function.identity,
-  checkPackage: (tarball: Uint8Array, options: CheckPackageOptions): Promise<CheckResult> =>
-    Effect.runPromise(checkWithVpTools(tarball, options)),
-};
-
 /** @hime5 eslint-port.vite.port-options */
-export interface PortOptions {
+interface PortOptions {
   readonly upstreamPlugins: readonly NonNullable<UserConfig["plugins"]>[number][];
   readonly aliases?: readonly { readonly find: string; readonly replacement: string }[];
   readonly inline: readonly (string | RegExp)[];
   readonly include: readonly string[];
 }
 
-export type PortSettings = Pick<UserConfig, "plugins" | "resolve" | "test">;
+type PortSettings = Pick<UserConfig, "plugins" | "resolve" | "test">;
 
 /** @hime5 eslint-port.vite.kept-out */
 const KEPT_OUT = String.raw`effect(?:\/|$)|tsrs\/|@r_masseater\/oxlint-typed-rules(?:\/|$)|@effect\/platform-node-shared(?:\/|$)`;
@@ -94,25 +78,27 @@ const KEPT_OUT = String.raw`effect(?:\/|$)|tsrs\/|@r_masseater\/oxlint-typed-rul
 /** @hime5 eslint-port.vite.fixture-inputs */
 const FIXTURE_INPUTS = ["!.fixtures", "!.fixtures/**"];
 
-export const portPack = (directory: string): LibraryOptions => ({
+const portPack = (directory: string): LibraryOptions => ({
   directory,
   inputOptions: { experimental: { attachDebugInfo: "none" } },
   plugins: [typescriptDefault],
-  alias: shims,
+  alias: SHIMS,
   deps: {
     alwaysBundle: [new RegExp(`^(?!${KEPT_OUT})`, "u")],
     neverBundle: [new RegExp(`^(?:${KEPT_OUT})`, "u")],
   },
   dts: { generator: "oxc" },
-  attw: { module: attwModule, profile: "esm-only", level: "error" },
+  attw: { module: attw, profile: "esm-only", level: "error" },
 });
 
 /** @hime5 eslint-port.vite.port-tasks */
-export const portTasks = {
-  build: { command: "vp pack", cache: { input: [...LOCKED.input, ...FIXTURE_INPUTS] } },
-  test: { command: "vp test run", dependsOn: ["build"], cache: LOCKED },
+const PORT_TASKS = {
+  build: { command: "vp pack", cache: { input: [...lockedCache().input, ...FIXTURE_INPUTS] } },
+  test: { command: "vp test run", dependsOn: ["build"], cache: lockedCache() },
   size: { command: "size-limit", dependsOn: ["build"] },
 };
+
+export const portTasks = (): typeof PORT_TASKS => PORT_TASKS;
 
 const aliasesOf =
   (directory: string) =>
@@ -127,7 +113,7 @@ const aliasesOf =
       })),
     );
 
-export const portSettings = (
+const portSettings = (
   directory: string,
   { upstreamPlugins, aliases = [], inline, include }: PortOptions,
 ): PortSettings => ({

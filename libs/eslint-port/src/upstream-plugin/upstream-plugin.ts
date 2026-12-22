@@ -1,10 +1,10 @@
-import { usageMeter } from "@r_masseater/node-repo/usage-meter";
+import { usageMeter } from "@r_masseater/node-repo/usage";
 import {
   Array as Arr,
   Function as Fn,
   Option,
   Predicate,
-  Record,
+  Record as Rec,
   Schema,
   String as Str,
   pipe,
@@ -44,7 +44,7 @@ export type RulesOf = (
 const isRule = (rule: unknown): rule is CreateRule =>
   Predicate.hasProperty(rule, "create") && Predicate.isFunction(rule.create);
 
-export const plainRules: RulesOf = Record.filter(isRule);
+export const plainRules: RulesOf = Rec.filter(isRule);
 
 const ruleIdOf = (key: string): string => Arr.lastNonEmpty(Str.split(key, "/"));
 
@@ -54,10 +54,10 @@ const configOf =
     rules: pipe(
       Arr.ensure(config),
       Arr.flatMap((entry) => Option.toArray(rulesOf(entry))),
-      Arr.flatMap(Record.toEntries),
-      Record.fromEntries,
-      Record.filter(Schema.is(Severities)),
-      Record.mapKeys((key) => `${name}/${ruleIdOf(key)}`),
+      Arr.flatMap(Rec.toEntries),
+      Rec.fromEntries,
+      Rec.filter(Schema.is(Severities)),
+      Rec.mapKeys((key) => `${name}/${ruleIdOf(key)}`),
     ),
   });
 
@@ -82,7 +82,7 @@ export const upstreamPlugin: {
     rulesOfUpstream: RulesOf,
   ): UpstreamPlugin<ConfigName> => ({
     meta: { name },
-    configs: pipe(upstream.configs, Record.map(configOf(name))),
+    configs: pipe(upstream.configs, Rec.map(configOf(name))),
     rules: usageMeter(import.meta.url)
       .within(name)
       .rules(rulesOfUpstream(upstream.rules)),

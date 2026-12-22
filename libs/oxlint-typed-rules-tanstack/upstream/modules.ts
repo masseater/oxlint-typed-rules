@@ -1,4 +1,4 @@
-import { groupOf, toJson } from "@r_masseater/node-repo/text";
+import { groupOf, toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str } from "effect";
 
 import { file, upstreamModules, virtual } from "@r_masseater/eslint-port/rule-modules";

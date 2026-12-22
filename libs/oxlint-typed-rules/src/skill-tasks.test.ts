@@ -1,16 +1,15 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import {
-  TIMEOUT,
   expectPlaces,
   gradeCandidate,
   lintedPlaces,
   messageOf,
+  timeout,
   writeConfig,
   writeProject,
 } from "@r_masseater/eslint-port/skill-grading";
-import type { GradeError, Services } from "@r_masseater/eslint-port/skill-grading";
-import { toJson } from "@r_masseater/node-repo/text";
+import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect } from "effect";
 import { expect } from "vite-plus/test";
 
@@ -20,6 +19,10 @@ import {
   WRITE_TYPED_RULE_SOLUTIONS,
   WRITE_TYPED_RULE_TASK,
 } from "./skill-tasks.test.fixture.ts";
+
+type GradeError = Effect.Error<ReturnType<typeof expectPlaces>>;
+
+type Services = Effect.Services<ReturnType<typeof lintedPlaces>>;
 
 /** @hime5 oxlint-typed-rules.test.skill-tasks.package-directory */
 const PACKAGE_DIRECTORY = new URL("..", import.meta.url).pathname;
@@ -50,19 +53,19 @@ layer(nodeServicesLayer)("skill task: write-typed-rule", (it) => {
       Effect.sync(() => {
         expect(WRITE_TYPED_RULE_TASK).toContain("no-stringify-collection");
       }),
-    TIMEOUT,
+    timeout(),
   );
 
   it.effect(
     "accepts the wrapped rule that reads union members",
     () => gradeWriteTypedRule(WRITE_TYPED_RULE_SOLUTIONS.correct),
-    TIMEOUT,
+    timeout(),
   );
 
   it.effect(
     "grades the module in OXLINT_TYPED_RULES_RULE_CANDIDATE",
     () => gradeCandidate("OXLINT_TYPED_RULES_RULE_CANDIDATE", gradeWriteTypedRule),
-    TIMEOUT,
+    timeout(),
   );
 });
 
@@ -75,7 +78,7 @@ layer(nodeServicesLayer)("skill task: write-typed-rule, rejected solutions", (it
 
         expect(message).toContain("services.getTypeAtLocation is not a function");
       }),
-    TIMEOUT,
+    timeout(),
   );
 
   it.effect(
@@ -88,7 +91,7 @@ layer(nodeServicesLayer)("skill task: write-typed-rule, rejected solutions", (it
 
         expect(message).toContain("isUnionType is not a function");
       }),
-    TIMEOUT,
+    timeout(),
   );
 
   it.effect(
@@ -103,6 +106,6 @@ layer(nodeServicesLayer)("skill task: write-typed-rule, rejected solutions", (it
           `expected [${Arr.join(WRITE_TYPED_RULE_EXPECTED, ", ")}], got [src/save.ts:8 serialize(no-stringify-collection), src/save.ts:9 serialize(no-stringify-collection)]`,
         );
       }),
-    TIMEOUT,
+    timeout(),
   );
 });

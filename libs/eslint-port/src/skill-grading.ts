@@ -1,4 +1,4 @@
-import { toJson } from "@r_masseater/node-repo/text";
+import { toJson } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Boolean as Bool,
@@ -19,13 +19,16 @@ import type { ChildProcessSpawner } from "effect/process";
 
 const taggedError = Schema.TaggedError;
 
-export class GradeError extends taggedError<GradeError, { readonly brand: unique symbol }>()(
+class GradeError extends taggedError<GradeError, { readonly brand: unique symbol }>()(
   "GradeError",
   { message: Schema.String },
 ) {}
 
 /** @hime5 eslint-port.skill-grading.timeout */
-export const TIMEOUT = 120_000;
+const TIMEOUT = 120_000;
+
+/** @stability experimental */
+export const timeout = (): typeof TIMEOUT => TIMEOUT;
 
 /** @hime5 eslint-port.skill-grading.sequential */
 const SEQUENTIAL = { concurrency: 1, discard: true } as const;
@@ -40,11 +43,8 @@ const CONFIG_FILE = ".oxlintrc.json";
 const LOAD_LINT =
   "const { lint } = await import(process.argv[1]); process.stdout.write(JSON.stringify(lint));";
 
-/**
- * @hime5 eslint-port.skill-grading.services
- * @stability experimental
- */
-export type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
+/** @hime5 eslint-port.skill-grading.services */
+type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
 
 /** @hime5 eslint-port.skill-grading.published-manifest */
 const PublishedManifest = Schema.Struct({
