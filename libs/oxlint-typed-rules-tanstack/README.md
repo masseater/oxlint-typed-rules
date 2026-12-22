@@ -6,6 +6,11 @@ Runs the rules of [@tanstack/eslint-plugin-start](https://www.npmjs.com/package/
 vp add -D @r_masseater/oxlint-typed-rules-tanstack @r_masseater/oxlint-typed-rules tsrs effect
 ```
 
+## Core Concepts
+
+- **Ported rule**: a rule of a TanStack ESLint plugin running in oxlint.
+- **Entry point**: `start`, `query` or `router`, one for each upstream plugin.
+
 ## Entry points
 
 ```text
