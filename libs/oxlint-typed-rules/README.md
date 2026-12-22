@@ -11,6 +11,12 @@ vp add -D @r_masseater/oxlint-typed-rules tsrs effect
 
 Wrap a rule with `withTypeInformation` and read `context.sourceCode.parserServices`; the skill `write-typed-rule` walks through a rule from start to finish.
 
+## Core Concepts
+
+- **Type information**: the TypeScript Program and checker, which oxlint does not give to JS plugins.
+- **Wrapped rule**: a rule passed to `withTypeInformation`, which then reads `parserServices`.
+- **Family package**: the ported rules of one ESLint plugin, built on this core.
+
 ## Ported ESLint plugins
 
 The rules of ESLint plugins that need type information run through the packages built on this one, published as `@r_masseater/oxlint-typed-rules-*` from the same repository.

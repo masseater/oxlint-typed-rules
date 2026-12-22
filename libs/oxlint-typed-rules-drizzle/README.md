@@ -8,6 +8,11 @@ vp add -D @r_masseater/oxlint-typed-rules-drizzle @r_masseater/oxlint-typed-rule
 
 The plugin is the default export of the package, with the rule prefix `drizzle` and the configs `recommended` and `all`.
 
+## Core Concepts
+
+- **Ported rule**: a rule of eslint-plugin-drizzle running unchanged in oxlint.
+- **Prefix and config**: rules are named `drizzle/*` and grouped as `recommended` and `all`.
+
 ## Agent skills
 
 The package ships the agent skill `add-drizzle-rules` in `skills/`. Add `permissions: { "@r_masseater/oxlint-typed-rules-drizzle": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links it into the skill directories of your agents.
