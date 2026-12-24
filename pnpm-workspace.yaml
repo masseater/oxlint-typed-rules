@@ -23,7 +23,7 @@ catalog:
   publint: 0.3.25
   oxlint-tsgolint: 7.1.2000
   "@eslint-react/eslint-plugin": 5.30.9
-  "@tanstack/eslint-plugin-query": 5.108.8
+  "@tanstack/eslint-plugin-query": 5.108.9
   "@tanstack/eslint-plugin-router": 1.163.0
   "@tanstack/eslint-plugin-start": 0.1.0
   "@tsconfig/strictest": 2.0.9
@@ -43,7 +43,7 @@ catalogs:
     fallow: 3.59.1
     fallow-type-aware: 3.59.1
     tsrs: 7.1.0
-    typescript: 7.1.0-dev.20261129.1
+    typescript: 7.1.2
     vite-plus: 1.11.1
 overrides:
   vite@*: "catalog:" # exit: unused
