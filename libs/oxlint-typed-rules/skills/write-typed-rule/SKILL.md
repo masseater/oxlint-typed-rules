@@ -13,7 +13,7 @@ oxlint gives a JS plugin rule no type information: `context.sourceCode.parserSer
 - Install the package as a dev dependency together with its peers `tsrs` (the TypeScript 7 compiler) and `effect`: `vp add -D @r_masseater/oxlint-typed-rules tsrs effect`.
 - A linted file is checked in the program of the nearest `tsconfig.json` or `jsconfig.json` above it that contains the file. The projects in the `references` of a config are searched before the next directory up. A config contains the files it lists and, unless it is `composite`, the files that those import. A file that no config contains is checked on its own with the compiler options TypeScript gives a file without a config. The files linted before make no difference.
 - When the text oxlint lints differs from the file on disk, that text takes the place of the file in the program, so unsaved editor buffers are checked as typed. Every other file is read once, until a file is linted for the second time or with a changed text, as in an editor. From then on every lint reads the files again.
-- When oxlint already has the rule of the same name built in, or runs it through tsgolint (the `typescript/` rules such as `no-floating-promises`), enable that one instead. With tsgolint enabled as well, type information is built twice and memory grows by that much.
+- When oxlint already has the rule of the same name built in, including the typed `typescript/` rules such as `no-floating-promises`, enable that one instead. With those typed rules enabled as well, type information is built twice, once by this package and once by `tsrs-lint` of the `tsrs` package, and memory grows by that much.
 
 ## Setup
 
@@ -25,7 +25,7 @@ import type { ESTree, Plugin, Visitor } from "vite-plus/lint/plugins";
 
 type TypedContext = Parameters<Parameters<typeof withTypeInformation>[0]["create"]>[0];
 
-type ParserServices = NonNullable<TypedContext["sourceCode"]["parserServices"]>;
+type ParserServices = TypedContext["sourceCode"]["parserServices"];
 
 type CheckedType = ReturnType<ParserServices["getTypeAtLocation"]>;
 
@@ -53,9 +53,6 @@ const noStringifyCollection = withTypeInformation({
   },
   create: (context: TypedContext): Visitor => {
     const services = context.sourceCode.parserServices;
-    if (services === undefined) {
-      return {};
-    }
     return {
       CallExpression: (node: ESTree.CallExpression) => {
         const [value] = node.arguments;
@@ -114,7 +111,7 @@ Result: `vp lint` reports `serialize(no-stringify-collection)` on `JSON.stringif
 | `program.getSourceFiles()`              | the source files of the project, without declaration files and the files in `node_modules`                                                                                                |
 | `program.native`                        | the `tsrs` project, whose `checker` is the full TypeScript 7 checker                                                                                                                      |
 
-The type is typed `ParserServices | undefined`. With `withTypeInformation` it is always set when `create` runs, because the wrapper returns an empty visitor itself for a file that has no program; the `undefined` check only narrows the type.
+`withTypeInformation` returns an empty visitor for a file that is not TypeScript or JavaScript, such as a `.vue` file, so `parserServices` is always set when `create` runs. `withOptionalTypeInformation` runs the rule on those files too, with `parserServices` set to `undefined`.
 
 ### Use the narrow type surface, then `native` for the rest
 
@@ -122,8 +119,12 @@ A type from `getTypeAtLocation` mirrors the old `typescript` API for what typesc
 For anything else, use `type.native`, a `tsrs` `Type` with methods such as `isUnionType()`, `isIntersectionType()`, `isObjectType()` and `getTypes()`, together with `services.program.native.checker`:
 
 ```ts
-import type { ParserServices } from "@r_masseater/oxlint-typed-rules";
+import type { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
 import type { ESTree } from "vite-plus/lint/plugins";
+
+type TypedContext = Parameters<Parameters<typeof withTypeInformation>[0]["create"]>[0];
+
+type ParserServices = TypedContext["sourceCode"]["parserServices"];
 
 export const describeType = (services: ParserServices, node: ESTree.Expression): string => {
   const type = services.getTypeAtLocation(node).native;
@@ -141,22 +142,21 @@ Take `SyntaxKind`, the node guards and the flag enums from `tsrs/ast`, `tsrs/ast
 ### HIGH: Exporting the rule without `withTypeInformation`
 
 ```ts
-import type { TypedContext } from "@r_masseater/oxlint-typed-rules";
+import type { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
 import type { Visitor } from "vite-plus/lint/plugins";
+
+type TypedContext = Parameters<Parameters<typeof withTypeInformation>[0]["create"]>[0];
 
 export const unwrapped = {
   meta: { type: "problem", messages: {}, schema: [] },
   create: (context: TypedContext): Visitor => {
     const services = context.sourceCode.parserServices;
-    if (services === undefined) {
-      return {};
-    }
     return { CallExpression: (node) => void services.getTypeAtLocation(node) };
   },
 };
 ```
 
-oxlint sets `parserServices` to `{}`, so the `undefined` check passes and every file fails with `Error running JS plugin ... TypeError: services.getTypeAtLocation is not a function`, and the rule reports nothing. Wrap every rule that reads `parserServices` with `withTypeInformation` (see [typed-rule.ts](../../src/typed-rule/typed-rule.ts)).
+oxlint sets `parserServices` to `{}`, so every file fails with `Error running JS plugin ... TypeError: services.getTypeAtLocation is not a function`, and the rule reports nothing. Wrap every rule that reads `parserServices` with `withTypeInformation` (see [typed-rule.ts](../../src/typed-rule/typed-rule.ts)).
 
 ### HIGH: Calling `typescript` or `tsrs` type methods on the compat type
 

@@ -1,5 +1,6 @@
 import eslintReact from "@eslint-react/eslint-plugin";
-import { rulesOf } from "@r_masseater/eslint-port";
+import { severitiesOf } from "@r_masseater/eslint-port";
+import type { upstreamPlugin } from "@r_masseater/eslint-port";
 import { usageMeter } from "@r_masseater/node-repo/usage";
 import {
   isTypedRule,
@@ -7,14 +8,9 @@ import {
   withTypeInformation,
 } from "@r_masseater/oxlint-typed-rules";
 import { Array as Arr, Option, Record, String as Str, pipe } from "effect";
-import type { CreateRule, Plugin } from "vite-plus/lint/plugins";
+import type { CreateRule } from "vite-plus/lint/plugins";
 
 type TypedRule = Parameters<typeof withOptionalTypeInformation>[0];
-
-/** @hime5 oxlint-typed-rules-react.config */
-interface Config {
-  readonly rules?: Readonly<Record<string, unknown>> | undefined;
-}
 
 /** @hime5 oxlint-typed-rules-react.config-name */
 type ConfigName =
@@ -43,14 +39,7 @@ type ConfigName =
   | "web-api"
   | "x";
 
-/** @hime5 oxlint-typed-rules-react.configs-type */
-type Configs = Readonly<Record<ConfigName, Config>>;
-
-/** @hime5 oxlint-typed-rules-react.react-plugin */
-type ReactPlugin = Plugin & {
-  readonly meta: { readonly name: string };
-  readonly configs: Configs;
-};
+type ReactPlugin = ReturnType<typeof upstreamPlugin<ConfigName>>;
 
 /** @hime5 oxlint-typed-rules-react.prefix */
 const PREFIX = "@eslint-react/";
@@ -59,9 +48,9 @@ const PREFIX = "@eslint-react/";
 const upstreamConfigs: Readonly<Record<ConfigName, unknown>> = eslintReact.configs;
 
 /** @hime5 oxlint-typed-rules-react.configs */
-const configs: Configs = pipe(
+const configs: ReactPlugin["configs"] = pipe(
   upstreamConfigs,
-  Record.map((config) => ({ rules: Option.getOrUndefined(rulesOf(config)) })),
+  Record.map((config) => ({ rules: severitiesOf(config) })),
 );
 
 /** @hime5 oxlint-typed-rules-react.upstream-rules */
@@ -70,9 +59,9 @@ const upstreamRules: Readonly<Record<string, unknown>> = Option.fromNullishOr(
 ).pipe(Option.getOrElse(() => ({})));
 
 /** @hime5 oxlint-typed-rules-react.type-checked-ids */
-const typeCheckedIds = Option.fromNullishOr(configs["disable-type-checked"].rules).pipe(
-  Option.map(Record.keys),
-  Option.getOrElse((): readonly string[] => []),
+const typeCheckedIds = pipe(
+  severitiesOf(upstreamConfigs["disable-type-checked"]),
+  Record.keys,
   Arr.map(Str.replace(PREFIX, "")),
 );
 

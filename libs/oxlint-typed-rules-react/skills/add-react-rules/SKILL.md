@@ -1,6 +1,6 @@
 ---
 name: add-react-rules
-description: Use when a TypeScript project that lints with oxlint or `vp lint` of Vite+ needs the rules of @eslint-react/eslint-plugin, including the rules that need type information, without installing ESLint or typescript-eslint. Covers registering @r_masseater/oxlint-typed-rules-react as a jsPlugin, the rule ids it gets, taking its configs through a severity filter, and the rules that oxlint already runs natively.
+description: Use when a TypeScript project that lints with oxlint or `vp lint` of Vite+ needs the rules of @eslint-react/eslint-plugin, including the rules that need type information, without installing ESLint or typescript-eslint. Covers registering @r_masseater/oxlint-typed-rules-react as a jsPlugin, the rule ids it gets, spreading its configs, and the rules that oxlint already runs natively.
 ---
 
 # add-react-rules
@@ -17,24 +17,14 @@ Install the package and its peers `@r_masseater/oxlint-typed-rules`, `tsrs` (the
 vp add -D @r_masseater/oxlint-typed-rules-react @r_masseater/oxlint-typed-rules tsrs effect
 ```
 
-The configs are typed `Readonly<Record<string, unknown>> | undefined`, so spreading one into `defineConfig({ lint: { rules } })` fails type checking with `Type 'unknown' is not assignable`. Their values are always `"error"`, `"warn"` or `"off"`; keep them with a type guard:
-
 ```ts
 import eslintReact from "@r_masseater/oxlint-typed-rules-react";
 import { defineConfig } from "vite-plus";
 
-type Severity = "error" | "warn" | "off";
-
-const isSeverity = (entry: [string, unknown]): entry is [string, Severity] =>
-  entry[1] === "error" || entry[1] === "warn" || entry[1] === "off";
-
-const severities = (rules: Readonly<Record<string, unknown>> = {}): Record<string, Severity> =>
-  Object.fromEntries(Object.entries(rules).filter(isSeverity));
-
 export default defineConfig({
   lint: {
     jsPlugins: ["@r_masseater/oxlint-typed-rules-react"],
-    rules: severities(eslintReact.configs["recommended-type-checked"].rules),
+    rules: { ...eslintReact.configs["recommended-type-checked"].rules },
   },
 });
 ```
@@ -49,7 +39,7 @@ Nothing is configured for types. A linted file is checked in the program of the 
 
 ### Take a config, then override single rules
 
-Write the rules whose severity differs after the filtered config, with the keys the plugin prints, such as `@eslint-react/no-array-index-key`.
+Write the rules whose severity differs after the spread, with the keys the plugin prints, such as `@eslint-react/no-array-index-key`.
 
 ### Share the plugin from a preset package
 
@@ -81,16 +71,18 @@ The object form renames the prefix, so `@eslint-react/no-array-index-key` stops 
 
 ### MEDIUM: Enabling a rule that oxlint already runs natively
 
-This package is for the rules oxlint lacks. oxlint runs `react-hooks` and many `react` rules itself; `strict-typescript` leaves out the ones that overlap `eslint-plugin-react-hooks`. When oxlint has a rule of the same name built in, enable that one instead.
+This package is for the rules oxlint lacks. oxlint runs `react-hooks` and many `react` rules itself. When it has a rule of the same name built in, enable that one instead.
 
-### MEDIUM: Combining with tsgolint without counting the memory
+The `recommended`, `strict` and `all` configs, their `-typescript` and `-type-checked` variants, and `x` enable nine rules that `eslint-plugin-react-hooks` also has: `error-boundaries`, `exhaustive-deps`, `purity`, `rules-of-hooks`, `set-state-in-effect`, `set-state-in-render`, `static-components`, `unsupported-syntax` and `use-memo`. When the project also runs that plugin, turn the nine off after the spread, or each problem is reported twice.
 
-When oxlint also runs typed rules through tsgolint (the `typescript/` rules such as `no-floating-promises`), type information is built twice, once through `tsrs` and once by tsgolint, and memory grows by that much.
+### MEDIUM: Combining with typed `typescript/` rules without counting the memory
+
+When oxlint also runs its own typed rules, the `typescript/` rules such as `no-floating-promises`, type information is built twice, once by this package and once by `tsrs-lint` of the `tsrs` package, and memory grows by that much.
 
 ## Completion
 
 1. Run `vp lint` (or `oxlint`) on a file that breaks one enabled rule. The output names the rule as `@eslint-react(<rule>)`. A `Plugin '@eslint-react' not found` error means a rule key and the `jsPlugins` name disagree.
-2. Run it on code that must stay clean. A report there means a rule the project does not want is enabled; turn it off after the filtered config.
+2. Run it on code that must stay clean. A report there means a rule the project does not want is enabled; turn it off after the spread.
 3. oxlint stops with `Rule '<rule>' not found in plugin '@eslint-react'` when a rule key is misspelled; fix the key from the plugin's `rules` object.
 
 ## 出典

@@ -1,1 +1,1 @@
-export { plainRules, rulesOf, upstreamPlugin } from "./upstream-plugin/index.ts";
+export { plainRules, severitiesOf, upstreamPlugin } from "./upstream-plugin/index.ts";

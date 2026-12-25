@@ -5,26 +5,27 @@ import type { Context, CreateRule, RuleMeta, Visitor } from "vite-plus/lint/plug
 import { parserServicesOf } from "./parser-services.ts";
 import type { ParserServices } from "./parser-services.ts";
 
-/** @hime5 oxlint-typed-rules.typed-rule.typed-source-code */
-export type TypedSourceCode = Context["sourceCode"] & {
-  readonly parserServices: ParserServices | undefined;
+export type ContextWith<Services> = Omit<Context, "sourceCode"> & {
+  readonly sourceCode: Context["sourceCode"] & { readonly parserServices: Services };
 };
 
-/** @hime5 oxlint-typed-rules.typed-rule.typed-context */
-export type TypedContext = Omit<Context, "sourceCode"> & { readonly sourceCode: TypedSourceCode };
-
-/** @hime5 oxlint-typed-rules.typed-rule.typed-rule */
-export interface TypedRule {
+export interface RuleWith<Services> {
   readonly meta: RuleMeta;
-  readonly create: (context: TypedContext) => Visitor;
+  readonly create: (context: ContextWith<Services>) => Visitor;
 }
 
-export const isTypedRule = <Rule>(rule: Rule): rule is Rule & TypedRule =>
+/** @hime5 oxlint-typed-rules.typed-rule.typed-rule */
+export type TypedRule = RuleWith<ParserServices>;
+
+/** @hime5 oxlint-typed-rules.typed-rule.optionally-typed-rule */
+export type OptionallyTypedRule = RuleWith<ParserServices | undefined>;
+
+export const isTypedRule = <Rule>(rule: Rule): rule is OptionallyTypedRule & Rule =>
   Predicate.hasProperty(rule, "meta") &&
   Predicate.hasProperty(rule, "create") &&
   Predicate.isFunction(rule.create);
 
-const isTypedContext = (value: unknown): value is TypedContext =>
+const isContextWith = <Services>(value: unknown): value is ContextWith<Services> =>
   Predicate.hasProperty(value, "report") &&
   Predicate.hasProperty(value, "sourceCode") &&
   Predicate.hasProperty(value.sourceCode, "parserServices");
@@ -48,19 +49,22 @@ const inheriting = (
   descriptor: Readonly<PropertyDescriptor>,
 ): unknown => Object.create(prototype, { [name]: { ...descriptor, enumerable: true } });
 
-const typedContextOf = Fn.memoize((context: Context): TypedContext => {
+const contextWith = <Services>(
+  context: Context,
+  servicesOf: (context: Context) => Services,
+): ContextWith<Services> => {
   const sourceCode = inheriting(context.sourceCode, "parserServices", {
-    get: () =>
-      Option.liftPredicate(context, hasTypes).pipe(
-        Option.map(parserServicesOf),
-        Option.getOrUndefined,
-      ),
+    get: () => servicesOf(context),
   });
   return Option.liftPredicate(
     inheriting(context, "sourceCode", { value: sourceCode }),
-    isTypedContext,
+    isContextWith<Services>,
   ).pipe(Option.getOrThrowWith(() => new TypeError("The rule context has no source code.")));
-});
+};
+
+const typedContextOf = Fn.memoize((context: Context) => contextWith(context, parserServicesOf));
+
+const untypedContextOf = Fn.memoize((context: Context) => contextWith(context, Fn.constUndefined));
 
 export const withTypeInformation = (rule: TypedRule): CreateRule => ({
   meta: rule.meta,
@@ -72,9 +76,14 @@ export const withTypeInformation = (rule: TypedRule): CreateRule => ({
   },
 });
 
-export const withOptionalTypeInformation = (rule: TypedRule): CreateRule => ({
+export const withOptionalTypeInformation = (rule: OptionallyTypedRule): CreateRule => ({
   meta: rule.meta,
-  create: (context) => rule.create(typedContextOf(context)),
+  create: (context): Visitor => {
+    if (!hasTypes(context)) {
+      return rule.create(untypedContextOf(context));
+    }
+    return rule.create(typedContextOf(context));
+  },
 });
 
 export const typedRules = (

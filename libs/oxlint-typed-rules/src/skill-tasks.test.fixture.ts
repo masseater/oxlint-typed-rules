@@ -49,7 +49,7 @@ import type { ESTree, Plugin, Visitor } from "vite-plus/lint/plugins";
 
 type TypedContext = Parameters<Parameters<typeof withTypeInformation>[0]["create"]>[0];
 
-type ParserServices = NonNullable<TypedContext["sourceCode"]["parserServices"]>;
+type ParserServices = TypedContext["sourceCode"]["parserServices"];
 
 type CheckedType = ReturnType<ParserServices["getTypeAtLocation"]>;
 
@@ -101,9 +101,6 @@ const rule = {
   },
   create: (context: TypedContext): Visitor => {
     const services = context.sourceCode.parserServices;
-    if (services === undefined) {
-      return {};
-    }
     return {
       CallExpression: (node: ESTree.CallExpression) => {
         const [value] = node.arguments;
