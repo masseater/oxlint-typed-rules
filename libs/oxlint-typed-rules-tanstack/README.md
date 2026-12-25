@@ -73,9 +73,10 @@ Results for the React slide app:
 
 The 2 TanStack rules run 2.5 to 3.6 times faster than on ESLint, with 50 to 60 percent of the memory.
 
-When oxlint has a typescript-eslint rule of the same name, run it with tsgolint.
-This package is for running the rules that tsgolint lacks, without ESLint.
-Combined with tsgolint, type information is built twice, once by tsgo and once by tsgolint, and memory grows by that much.
+When oxlint has a typescript-eslint rule of the same name, enable that one.
+This package is for running the rules that oxlint lacks, without ESLint.
+With `tsrs` installed, oxlint runs its own typed rules through `tsrs-lint` instead of tsgolint.
+Combined with those rules, type information is built twice, once by this package and once by `tsrs-lint`, and memory grows by that much.
 
 ## License
 

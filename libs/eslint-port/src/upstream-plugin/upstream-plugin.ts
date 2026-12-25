@@ -48,15 +48,20 @@ export const plainRules: RulesOf = Rec.filter(isRule);
 
 const ruleIdOf = (key: string): string => Arr.lastNonEmpty(Str.split(key, "/"));
 
+export const severitiesOf = (config: unknown): Readonly<Record<string, Severity>> =>
+  pipe(
+    Arr.ensure(config),
+    Arr.flatMap((entry) => Option.toArray(rulesOf(entry))),
+    Arr.flatMap(Rec.toEntries),
+    Rec.fromEntries,
+    Rec.filter(Schema.is(Severities)),
+  );
+
 const configOf =
   (name: string) =>
   (config: unknown): Config => ({
     rules: pipe(
-      Arr.ensure(config),
-      Arr.flatMap((entry) => Option.toArray(rulesOf(entry))),
-      Arr.flatMap(Rec.toEntries),
-      Rec.fromEntries,
-      Rec.filter(Schema.is(Severities)),
+      severitiesOf(config),
       Rec.mapKeys((key) => `${name}/${ruleIdOf(key)}`),
     ),
   });

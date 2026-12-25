@@ -48,30 +48,16 @@ export const ADD_REACT_RULES_EXPECTED: readonly string[] = [
 export const ADD_REACT_RULES_SOLUTIONS = {
   correct: `import eslintReact from "@r_masseater/oxlint-typed-rules-react";
 
-type Severity = "error" | "warn" | "off";
-
-const isSeverity = (entry: [string, unknown]): entry is [string, Severity] =>
-  entry[1] === "error" || entry[1] === "warn" || entry[1] === "off";
-
 export const lint = {
   jsPlugins: ["@r_masseater/oxlint-typed-rules-react"],
-  rules: Object.fromEntries(
-    Object.entries(eslintReact.configs["recommended-type-checked"].rules ?? {}).filter(isSeverity),
-  ),
+  rules: { ...eslintReact.configs["recommended-type-checked"].rules },
 };
 `,
   renamedPlugin: `import eslintReact from "@r_masseater/oxlint-typed-rules-react";
 
-type Severity = "error" | "warn" | "off";
-
-const isSeverity = (entry: [string, unknown]): entry is [string, Severity] =>
-  entry[1] === "error" || entry[1] === "warn" || entry[1] === "off";
-
 export const lint = {
   jsPlugins: [{ name: "eslint-react", specifier: "@r_masseater/oxlint-typed-rules-react" }],
-  rules: Object.fromEntries(
-    Object.entries(eslintReact.configs["recommended-type-checked"].rules ?? {}).filter(isSeverity),
-  ),
+  rules: { ...eslintReact.configs["recommended-type-checked"].rules },
 };
 `,
 } as const;

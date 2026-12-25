@@ -110,7 +110,7 @@ The rule exists, and `react-recommended-type-checked` enables it, but the `route
 
 ### MEDIUM: Loading a ported rule that oxlint already runs natively
 
-This package is for the rules oxlint lacks. When oxlint has a rule of the same name built in, or runs it through tsgolint (the `typescript/` rules such as `no-floating-promises`), enable that one instead. With tsgolint enabled as well, type information is built twice, once through `tsrs` and once by tsgolint, and memory grows by that much ([README](../../README.md), Performance).
+This package is for the rules oxlint lacks. When oxlint has a rule of the same name built in, including the typed `typescript/` rules such as `no-floating-promises`, enable that one instead. With those typed rules enabled as well, type information is built twice, once by this package and once by `tsrs-lint` of the `tsrs` package, and memory grows by that much ([README](../../README.md), Performance).
 
 ## Completion
 
