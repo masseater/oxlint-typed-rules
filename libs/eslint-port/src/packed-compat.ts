@@ -1,11 +1,27 @@
 import { deepStrictEqual } from "@effect/vitest/utils";
 import type { PlatformError } from "effect";
-import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Path,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { ts } from "./ts-compat.ts";
 
 /** @hime5 eslint-port.packed-compat.source-map-schema */
 const SourceMap = Schema.Struct({ sources: Schema.Array(Schema.String) });
+
+/** @hime5 eslint-port.packed-compat.packed-plugin-schema */
+const PackedPlugin = Schema.Struct({
+  default: Schema.Struct({ rules: Schema.Record(Schema.String, Schema.Unknown) }),
+});
+
+const decodePackedPlugin = Schema.decodeUnknownEffect(PackedPlugin);
 
 const decodeSourceMap = Schema.decodeUnknownEffect(Schema.fromJsonString(SourceMap));
 
@@ -60,4 +76,15 @@ export const bundlesTheCompatLayerForTypescript = (
       [typeof ts.JsxEmit.ReactJSX, typeof ts.isExpressionStatement],
       ["number", "function"],
     );
+  });
+
+/** @stability experimental */
+export const packsTheRules = (
+  url: string,
+  rules: Readonly<Record<string, unknown>>,
+): Effect.Effect<void, Schema.SchemaError> =>
+  Effect.gen(function* checkPackedRules() {
+    const packed: unknown = yield* Effect.promise(() => import(url));
+    const plugin = yield* decodePackedPlugin(packed);
+    deepStrictEqual(Rec.keys(plugin.default.rules), Rec.keys(rules));
   });

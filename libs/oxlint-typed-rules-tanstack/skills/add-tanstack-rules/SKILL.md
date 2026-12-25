@@ -123,4 +123,4 @@ This package is for the rules oxlint lacks. When oxlint has a rule of the same n
 - [README](../../README.md)
 - [package.json](../../package.json)
 - [start.ts](../../src/start.ts), [query.ts](../../src/query.ts), [router.ts](../../src/router.ts)
-- [plugins.test.ts](../../src/plugins.test.ts)
+- [plugins.boundary.test.ts](../../src/plugins.boundary.test.ts)

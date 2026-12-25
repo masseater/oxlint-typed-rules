@@ -89,4 +89,4 @@ The object form renames the prefix, so `drizzle/enforce-delete-with-where` stops
 - [README](../../README.md)
 - [package.json](../../package.json)
 - [index.ts](../../src/index.ts)
-- [index.test.ts](../../src/index.test.ts)
+- [index.boundary.test.ts](../../src/index.boundary.test.ts)

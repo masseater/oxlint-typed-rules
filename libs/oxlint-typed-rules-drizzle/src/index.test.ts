@@ -1,47 +1,47 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { layer } from "@effect/vitest";
-import { deepStrictEqual } from "@effect/vitest/utils";
-import { bundlesTheCompatLayerForTypescript } from "@r_masseater/eslint-port/packed-compat";
-import { Array as Arr, Effect, Layer, Record, String as Str, pipe } from "effect";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
+import { Array as Arr, Record as Rec, pipe } from "effect";
 
 import drizzle from "./index.ts";
 
-/** @hime5 oxlint-typed-rules-drizzle.test.index.keeps-drizzle-configs */
-const keepsDrizzleConfigs = Effect.sync(() => {
-  deepStrictEqual(drizzle.configs.recommended, {
-    rules: {
-      "drizzle/enforce-delete-with-where": "error",
-      "drizzle/enforce-update-with-where": "error",
-    },
-  });
-});
+/** @hime5 oxlint-typed-rules-drizzle.test.configs.checkpoint */
+const CONFIG = "config";
 
-/** @hime5 oxlint-typed-rules-drizzle.test.index.configures-existing-rules */
-const configuresOnlyExistingRules = Effect.sync(() => {
-  const ruleIds = Record.keys(drizzle.rules);
-  const configured = pipe(
-    Record.values(drizzle.configs),
-    Arr.flatMap(({ rules }) =>
-      pipe(Record.keys(rules ?? {}), Arr.map(Str.replace(`${drizzle.meta.name}/`, ""))),
-    ),
-  );
-  deepStrictEqual(
-    pipe(
-      configured,
-      Arr.filter((rule) => !Arr.contains(ruleIds, rule)),
-    ),
-    [],
-  );
-});
+type ConfigName = keyof typeof drizzle.configs;
 
-layer(Layer.empty)("drizzle plugin", (it) => {
-  it.effect("keeps the drizzle configs", () => keepsDrizzleConfigs);
+/** @hime5 oxlint-typed-rules-drizzle.test.configs.severities */
+const SEVERITIES = {
+  "drizzle/enforce-delete-with-where": "error",
+  "drizzle/enforce-update-with-where": "error",
+};
 
-  it.effect("configures only rules the plugin has", () => configuresOnlyExistingRules);
-});
+/** @hime5 oxlint-typed-rules-drizzle.test.configs.expected */
+const EXPECTED: Readonly<Record<ConfigName, typeof SEVERITIES>> = {
+  all: SEVERITIES,
+  recommended: SEVERITIES,
+};
 
-layer(nodeServices)("packed plugin", (it) => {
-  it.effect("stands in for typescript", () =>
-    bundlesTheCompatLayerForTypescript(new URL("..", import.meta.url).pathname, false),
-  );
+const valueOf = ({ value }: Observation): unknown => value;
+
+oracleProperty<ConfigName, unknown>({
+  id: "oxlint-typed-rules-drizzle.configs",
+  owns: ["src/index.ts#plugin"],
+  law: {
+    statement:
+      "The recommended and all configs both turn on the two rules of eslint-plugin-drizzle as errors, under the drizzle prefix, and the plugin has every rule that its configs turn on.",
+    authority: "libs/oxlint-typed-rules-drizzle/README.md",
+    limits: "The two configs of eslint-plugin-drizzle 0.2.3.",
+  },
+  histories: Rec.keys(EXPECTED),
+  model: (name) => ({ severities: EXPECTED[name], missing: [] }),
+  driver: (name, observe) => {
+    const severities = { ...drizzle.configs[name].rules };
+    const ids = pipe(
+      Rec.keys(drizzle.rules),
+      Arr.map((rule) => `${drizzle.meta.name}/${rule}`),
+    );
+    observe(CONFIG, { severities, missing: Arr.difference(Rec.keys(severities), ids) });
+  },
+  check: (_name, observations, expected) =>
+    differs(CONFIG, "upstream config", pipe(observations, Arr.map(valueOf)), [expected]) ?? pass,
 });

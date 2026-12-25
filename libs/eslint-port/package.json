@@ -22,11 +22,13 @@
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "@r_masseater/vpa-attw": "catalog:",
+    "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "@typescript-eslint/types": "catalog:",
     "@typescript-eslint/typescript-estree": "catalog:",
     "@typescript-eslint/utils": "catalog:",
     "effect": "catalog:stack",
+    "fast-check": "catalog:",
     "tsrs": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
