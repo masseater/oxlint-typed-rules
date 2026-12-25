@@ -83,12 +83,18 @@ const typescriptStandIn = (requiringPackages: readonly string[]): StandInPlugin 
   };
 };
 
+/** @hime5 eslint-port.vite.stood-in-built-ins */
+const STOOD_IN_BUILT_INS = [NODE_MODULE, "node:url"];
+
 /** @hime5 eslint-port.vite.test-aliases */
 const testAliases = [
   { find: "@typescript-eslint/rule-tester", replacement: local("../upstream/rule-tester.ts") },
   { find: "vitest", replacement: "vite-plus/test" },
-  { find: NODE_MODULE, replacement: NODE_MODULE },
-] as const;
+  ...pipe(
+    STOOD_IN_BUILT_INS,
+    Arr.map((name) => ({ find: name, replacement: name })),
+  ),
+];
 
 /** @hime5 eslint-port.vite.examples-query */
 const EXAMPLES_QUERY = "?examples";

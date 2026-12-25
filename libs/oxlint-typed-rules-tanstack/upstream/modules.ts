@@ -55,6 +55,7 @@ const STAND_INS: Readonly<Record<string, string>> = {
   [`../rules/${TYPED_RULE}/${TYPED_RULE}.rule`]: "rule.ts",
   eslint: "eslint.ts",
   "node:module": "node-module.ts",
+  "node:url": "node-url.ts",
   typescript: "typescript.ts",
   [local("../../eslint-port/upstream/rule-tester.ts")]: "rule-tester.ts",
 };
