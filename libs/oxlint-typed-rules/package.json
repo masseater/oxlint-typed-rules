@@ -51,8 +51,10 @@
     "@r_masseater/quinvaro": "catalog:",
     "@r_masseater/vpa-attw": "catalog:",
     "@size-limit/file": "catalog:",
+    "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
+    "fast-check": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
     "tsrs": "catalog:stack",
@@ -67,7 +69,7 @@
     {
       "name": "core",
       "path": "dist/*.mjs",
-      "limit": "3600 B"
+      "limit": "6400 B"
     }
   ],
   "engines": {

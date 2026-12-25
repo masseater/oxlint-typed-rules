@@ -14,7 +14,7 @@ vp add -D @r_masseater/oxlint-typed-rules-tanstack @r_masseater/oxlint-typed-rul
 ## Entry points
 
 ```text
-@r_masseater/oxlint-typed-rules-tanstack/start    the 2 rules of @tanstack/eslint-plugin-start
+@r_masseater/oxlint-typed-rules-tanstack/start    all rules and configs of @tanstack/eslint-plugin-start
 @r_masseater/oxlint-typed-rules-tanstack/query    all rules and configs of @tanstack/eslint-plugin-query
 @r_masseater/oxlint-typed-rules-tanstack/router   all rules and configs of @tanstack/eslint-plugin-router
 ```

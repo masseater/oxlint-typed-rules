@@ -1,13 +1,14 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Record as Rec, pipe } from "effect";
+import type { configs } from "eslint-plugin-drizzle";
 
 import drizzle from "./index.ts";
 
 /** @hime5 oxlint-typed-rules-drizzle.test.configs.checkpoint */
 const CONFIG = "config";
 
-type ConfigName = keyof typeof drizzle.configs;
+type ConfigName = keyof typeof configs;
 
 /** @hime5 oxlint-typed-rules-drizzle.test.configs.severities */
 const SEVERITIES = {

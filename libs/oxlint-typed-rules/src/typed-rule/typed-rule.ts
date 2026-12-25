@@ -1,10 +1,8 @@
-import { Option, Predicate, Record, pipe } from "effect";
+import { hasExtension } from "@r_masseater/quinvaro";
+import { Function as Fn, Option, Predicate, Record, pipe } from "effect";
 import type { Context, CreateRule, RuleMeta, Visitor } from "vite-plus/lint/plugins";
 
-import { lazily } from "#/memo.ts";
-import { programFor } from "#/program.ts";
-
-import { createParserServices } from "./parser-services.ts";
+import { parserServicesOf } from "./parser-services.ts";
 import type { ParserServices } from "./parser-services.ts";
 
 /** @hime5 oxlint-typed-rules.typed-rule.typed-source-code */
@@ -31,52 +29,52 @@ const isTypedContext = (value: unknown): value is TypedContext =>
   Predicate.hasProperty(value, "sourceCode") &&
   Predicate.hasProperty(value.sourceCode, "parserServices");
 
+const isTypeScriptName = hasExtension([
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".cts",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+]);
+
+const hasTypes = ({ filename }: Pick<Context, "filename">): boolean => isTypeScriptName(filename);
+
 const inheriting = (
   prototype: object,
   name: string,
   descriptor: Readonly<PropertyDescriptor>,
 ): unknown => Object.create(prototype, { [name]: { ...descriptor, enumerable: true } });
 
-const parserServicesOf = (context: Context): Option.Option<ParserServices> =>
-  programFor({ fileName: context.filename, text: context.sourceCode.text }).pipe(
-    Option.flatMap((program) =>
-      Option.fromNullishOr(program.getSourceFile(context.filename)).pipe(
-        Option.map((sourceFile) => createParserServices({ context, program, sourceFile })),
+const typedContextOf = Fn.memoize((context: Context): TypedContext => {
+  const sourceCode = inheriting(context.sourceCode, "parserServices", {
+    get: () =>
+      Option.liftPredicate(context, hasTypes).pipe(
+        Option.map(parserServicesOf),
+        Option.getOrUndefined,
       ),
-    ),
-  );
-
-const withParserServices = (
-  context: Context,
-  parserServices: () => ParserServices | undefined,
-): TypedContext => {
-  const sourceCode = inheriting(context.sourceCode, "parserServices", { get: parserServices });
+  });
   return Option.liftPredicate(
     inheriting(context, "sourceCode", { value: sourceCode }),
     isTypedContext,
   ).pipe(Option.getOrThrowWith(() => new TypeError("The rule context has no source code.")));
-};
+});
 
 export const withTypeInformation = (rule: TypedRule): CreateRule => ({
   meta: rule.meta,
-  create: (context) =>
-    parserServicesOf(context).pipe(
-      Option.map((parserServices) =>
-        rule.create(withParserServices(context, () => parserServices)),
-      ),
-      Option.getOrElse(() => ({})),
-    ),
+  create: (context): Visitor => {
+    if (!hasTypes(context)) {
+      return {};
+    }
+    return rule.create(typedContextOf(context));
+  },
 });
 
 export const withOptionalTypeInformation = (rule: TypedRule): CreateRule => ({
   meta: rule.meta,
-  create: (context) =>
-    rule.create(
-      withParserServices(
-        context,
-        lazily(() => Option.getOrUndefined(parserServicesOf(context))),
-      ),
-    ),
+  create: (context) => rule.create(typedContextOf(context)),
 });
 
 export const typedRules = (

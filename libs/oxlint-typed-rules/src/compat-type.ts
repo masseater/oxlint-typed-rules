@@ -1,9 +1,9 @@
-import { Array as Arr, BigInt as BigInt_, Match, Option, Predicate, pipe } from "effect";
+import { Array as Arr, BigInt as BigInt_, Option, pipe } from "effect";
+import { TypeFlags } from "tsrs/sync";
 import type {
   Project,
   Signature as NativeSignature,
   Type as NativeType,
-  TypeFlags,
   UnionOrIntersectionType,
 } from "tsrs/sync";
 
@@ -16,7 +16,7 @@ export interface PseudoBigInt {
 }
 
 /** @hime5 oxlint-typed-rules.compat-type.literal-value */
-export type LiteralValue = string | number | boolean | PseudoBigInt;
+export type LiteralValue = string | number | PseudoBigInt;
 
 /** @hime5 oxlint-typed-rules.compat-type.zero */
 const ZERO = 0n;
@@ -26,15 +26,30 @@ const pseudoBigInt = (value: bigint): PseudoBigInt => ({
   base10Value: BigInt_.abs(value).toString(),
 });
 
-const literalValueOf = (native: NativeType): Option.Option<LiteralValue> =>
-  Option.liftPredicate(native, (type) => type.isLiteralType()).pipe(
-    Option.map(({ value }) =>
-      Match.value(value).pipe(
-        Match.when(Predicate.isBigInt, pseudoBigInt),
-        Match.orElse((primitive) => primitive),
-      ),
-    ),
-  );
+const literalValueOf = (native: NativeType): Option.Option<LiteralValue> => {
+  if (native.isBigIntLiteralType()) {
+    return Option.some(pseudoBigInt(native.value));
+  }
+  return Option.liftPredicate(
+    native,
+    (type) => type.isStringLiteralType() || type.isNumberLiteralType(),
+  ).pipe(Option.map(({ value }) => value));
+};
+
+/** @hime5 oxlint-typed-rules.compat-type.names-of-flags */
+const NAMES_OF_FLAGS: ReadonlyMap<number, string> = new Map([
+  [TypeFlags.Union + TypeFlags.Boolean, "boolean"],
+]);
+
+const intrinsicNameOf = (native: NativeType): Option.Option<string> => {
+  if (native.isIntrinsicType()) {
+    return Option.some(native.intrinsicName);
+  }
+  if (native.isBooleanLiteralType()) {
+    return Option.some(String(native.value));
+  }
+  return Option.fromNullishOr(NAMES_OF_FLAGS.get(native.flags));
+};
 
 const isUnionOrIntersection = (type: NativeType): type is UnionOrIntersectionType =>
   type.isUnionType() || type.isIntersectionType();
@@ -93,13 +108,10 @@ export class CompatType implements LegacyType {
     this.#project = project;
     this.native = native;
     this.flags = native.flags;
-    this.intrinsicName = Option.liftPredicate(native, (type) => type.isIntrinsicType()).pipe(
-      Option.map(({ intrinsicName }) => intrinsicName),
-      Option.getOrUndefined,
-    );
+    this.intrinsicName = Option.getOrUndefined(intrinsicNameOf(native));
     this.value = Option.getOrUndefined(literalValueOf(native));
     this.isUnion = native.isUnionType.bind(native);
-    this.isLiteral = native.isLiteralType.bind(native);
+    this.isLiteral = (): boolean => native.isLiteralType() && !native.isBooleanLiteralType();
     this.isStringLiteral = native.isStringLiteralType.bind(native);
     this.isNumberLiteral = native.isNumberLiteralType.bind(native);
   }
