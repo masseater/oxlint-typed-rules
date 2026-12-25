@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/oxlint-typed-rules",
-  "version": "0.19.2",
+  "version": "0.19.3",
   "description": "Write oxlint JS plugin rules that read TypeScript 7 type information, with the compiler API of tsrs.",
   "keywords": [
     "eslint",

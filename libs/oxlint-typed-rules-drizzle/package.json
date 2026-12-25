@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/oxlint-typed-rules-drizzle",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Run the rules of eslint-plugin-drizzle as an oxlint JS plugin on TypeScript 7.",
   "keywords": [
     "drizzle",
