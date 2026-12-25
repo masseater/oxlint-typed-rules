@@ -1,4 +1,5 @@
-import { plainRules, upstreamPlugin } from "@r_masseater/eslint-port";
+import { upstreamPlugin } from "@r_masseater/eslint-port";
+import { optionallyTypedRules } from "@r_masseater/oxlint-typed-rules";
 import tanstackRouter from "@tanstack/eslint-plugin-router";
 
 /** @hime5 oxlint-typed-rules-tanstack.router.config-name */
@@ -14,7 +15,7 @@ type ConfigName =
 const plugin: ReturnType<typeof upstreamPlugin<ConfigName>> = upstreamPlugin(
   "tanstack-router",
   tanstackRouter,
-  plainRules,
+  optionallyTypedRules,
 );
 
 export default plugin;

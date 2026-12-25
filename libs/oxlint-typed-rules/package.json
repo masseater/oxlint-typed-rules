@@ -69,7 +69,7 @@
     {
       "name": "core",
       "path": "dist/*.mjs",
-      "limit": "6400 B"
+      "limit": "6800 B"
     }
   ],
   "engines": {

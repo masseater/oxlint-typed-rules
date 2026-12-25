@@ -28,6 +28,9 @@ catalog:
   "@tanstack/eslint-plugin-query": 5.108.9
   "@tanstack/eslint-plugin-router": 1.163.0
   "@tanstack/eslint-plugin-start": 0.1.0
+  "@tanstack/history": 1.162.5
+  "@tanstack/react-router": 1.171.0
+  "@tanstack/router-core": 1.172.0
   "@tsconfig/strictest": 2.0.9
   "@typescript-eslint/parser": 8.77.0
   "@typescript-eslint/types": 8.77.0

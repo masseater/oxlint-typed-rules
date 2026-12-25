@@ -1,8 +1,8 @@
-import { Array as Arr, Match, Option, Predicate, pipe } from "effect";
-import type { Rule } from "vite-plus/lint/plugins";
-import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
-
+import { recordedFix } from "@r_masseater/eslint-port/recorded-lint";
 import { distinct } from "@r_masseater/eslint-port/test-cases";
+import { Array as Arr, Match, Option, Predicate, pipe } from "effect";
+import type { CreateRule, Rule } from "vite-plus/lint/plugins";
+import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
 
 /** @hime5 oxlint-typed-rules-react.test.react-testkit.valid-case */
 export type ValidCase = OxlintRuleTester.ValidTestCase;
@@ -71,10 +71,13 @@ const firstPass = (testCase: InvalidCase): InvalidCase => {
   );
 };
 
+/** @hime5 oxlint-typed-rules-react.test.react-testkit.config */
+const CONFIG = { eslintCompat: true };
+
 class RuleTester {
   readonly #directory: string;
 
-  readonly #tester = new OxlintRuleTester({ eslintCompat: true });
+  readonly #tester = new OxlintRuleTester(CONFIG);
 
   public constructor(directory: string) {
     this.#directory = directory;
@@ -113,5 +116,12 @@ export const createRuleTesterForTsconfig = (name: TsconfigFixtureName): RuleTest
       onSome: (project) => new RuleTester(local(`react/testing/${project}`)),
     }),
   );
+
+export const verifyAndFix = (
+  code: string,
+  rule: CreateRule,
+  options: NonNullable<ValidCase["options"]> = [],
+): ReturnType<typeof recordedFix> =>
+  recordedFix({ config: CONFIG, rule, testCase: located(SAMPLES)({ code, options }) });
 
 export type { RuleTester };

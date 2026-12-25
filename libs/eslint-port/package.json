@@ -12,9 +12,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./packed-compat": "./src/packed-compat.ts",
+    "./recorded-lint": "./src/recorded-lint.ts",
     "./rule-modules": "./src/rule-modules.ts",
     "./skill-grading": "./src/skill-grading.ts",
     "./test-cases": "./src/test-cases.ts",
+    "./upstream-examples": "./src/upstream-examples/index.ts",
     "./vite": "./src/vite.ts"
   },
   "devDependencies": {

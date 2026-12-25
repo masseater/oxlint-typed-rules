@@ -1,4 +1,6 @@
 import { Array as Arr, BigInt as BigInt_, Option, pipe } from "effect";
+import { SyntaxKind } from "tsrs/ast";
+import type { Declaration } from "tsrs/ast";
 import { TypeFlags } from "tsrs/sync";
 import type {
   Project,
@@ -60,9 +62,24 @@ const constituentsOf = (native: NativeType): readonly NativeType[] =>
     Option.getOrElse((): readonly NativeType[] => []),
   );
 
+/** @hime5 oxlint-typed-rules.compat-type.class-kinds */
+const CLASS_KINDS: ReadonlySet<SyntaxKind> = new Set([
+  SyntaxKind.ClassDeclaration,
+  SyntaxKind.ClassExpression,
+]);
+
+const isClassType = (native: NativeType): boolean =>
+  native.isClassOrInterface() &&
+  Option.fromNullishOr(native.getSymbol()).pipe(
+    Option.map(({ declarations }) => declarations),
+    Option.exists(Arr.some(({ kind }) => CLASS_KINDS.has(kind))),
+  );
+
 /** @hime5 oxlint-typed-rules.compat-type.compat-signature */
 export interface CompatSignature {
   readonly native: NativeSignature;
+  readonly declaration: Declaration | undefined;
+  readonly parameters: readonly CompatSymbol[];
   readonly getReturnType: () => CompatType;
 }
 
@@ -75,6 +92,7 @@ export interface LegacyType {
   readonly getProperty: (name: string) => CompatSymbol | undefined;
   readonly getProperties: () => readonly CompatSymbol[];
   readonly getCallSignatures: () => readonly CompatSignature[];
+  readonly getConstructSignatures: () => readonly CompatSignature[];
 }
 
 export class CompatType implements LegacyType {
@@ -127,6 +145,35 @@ export class CompatType implements LegacyType {
     );
   }
 
+  public static signature(project: Project, native: NativeSignature): CompatSignature {
+    return {
+      native,
+      get declaration(): Declaration | undefined {
+        return Option.fromNullishOr(native.declaration).pipe(
+          Option.flatMapNullishOr((handle) => handle.resolve(project)),
+          Option.getOrUndefined,
+        );
+      },
+      get parameters(): readonly CompatSymbol[] {
+        return pipe(
+          native.getParameters(),
+          Arr.map((parameter) => CompatSymbol.intern(project, parameter)),
+        );
+      },
+      getReturnType: () => CompatType.intern(project, native.getReturnType()),
+    };
+  }
+
+  static #signatures(
+    project: Project,
+    natives: readonly NativeSignature[],
+  ): readonly CompatSignature[] {
+    return pipe(
+      natives,
+      Arr.map((native) => CompatType.signature(project, native)),
+    );
+  }
+
   public get symbol(): CompatSymbol | undefined {
     const { native } = this;
     const project = this.#project;
@@ -154,6 +201,10 @@ export class CompatType implements LegacyType {
     return this.#types;
   }
 
+  public readonly isIntersection = (): boolean => this.native.isIntersectionType();
+
+  public readonly isClass = (): boolean => isClassType(this.native);
+
   public readonly getSymbol = (): CompatSymbol | undefined => this.symbol;
 
   public readonly getProperty = (name: string): CompatSymbol | undefined =>
@@ -167,14 +218,9 @@ export class CompatType implements LegacyType {
     );
   };
 
-  public readonly getCallSignatures = (): readonly CompatSignature[] => {
-    const project = this.#project;
-    return pipe(
-      this.native.getCallSignatures(),
-      Arr.map((signature): CompatSignature => ({
-        native: signature,
-        getReturnType: () => CompatType.intern(project, signature.getReturnType()),
-      })),
-    );
-  };
+  public readonly getCallSignatures = (): readonly CompatSignature[] =>
+    CompatType.#signatures(this.#project, this.native.getCallSignatures());
+
+  public readonly getConstructSignatures = (): readonly CompatSignature[] =>
+    CompatType.#signatures(this.#project, this.native.getConstructSignatures());
 }

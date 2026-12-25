@@ -1,5 +1,5 @@
 import { groupOf, toJson } from "@r_masseater/quinvaro";
-import { Array as Arr, Option, String as Str } from "effect";
+import { Array as Arr, Option, Record as Rec, String as Str } from "effect";
 
 import { file, upstreamModules, virtual } from "@r_masseater/eslint-port/rule-modules";
 
@@ -19,7 +19,8 @@ const pairOf = (payload: string): readonly [string, string] => {
 };
 
 /** @hime5 oxlint-typed-rules-tanstack.upstream-modules.tanstack-test */
-const TANSTACK_TEST = /\/upstream\/tanstack-(?<plugin>query|router)\/src\/__tests__\/[^/]+\.ts$/u;
+const TANSTACK_TEST =
+  /\/upstream\/tanstack-(?<plugin>query|router)\/(?:.+\/)?src\/__tests__\/[^/]+\.ts$/u;
 
 /** @hime5 oxlint-typed-rules-tanstack.upstream-modules.tanstack-rule */
 const TANSTACK_RULE = /^\.\.\/rules\/(?<rule>[^/]+)\/\k<rule>\.rule$/u;
@@ -45,12 +46,35 @@ const tanstackModuleOf = (plugin: string, id: string) =>
     ),
   );
 
+/** @hime5 oxlint-typed-rules-tanstack.upstream-modules.typed-rule */
+const TYPED_RULE = "prefer-structural-sharing";
+
+/** @hime5 oxlint-typed-rules-tanstack.upstream-modules.stand-ins */
+const STAND_INS: Readonly<Record<string, string>> = {
+  "../index": "plugin.ts",
+  [`../rules/${TYPED_RULE}/${TYPED_RULE}.rule`]: "rule.ts",
+  eslint: "eslint.ts",
+  "node:module": "node-module.ts",
+  typescript: "typescript.ts",
+  [local("../../eslint-port/upstream/rule-tester.ts")]: "rule-tester.ts",
+};
+
+const isTypedRuleTest = Str.endsWith(`/${TYPED_RULE}.rule.test.ts`);
+
+const standInOf = (id: string, importer: string) =>
+  Option.liftPredicate(id, () => isTypedRuleTest(importer)).pipe(
+    Option.flatMap((specifier) => Rec.get(STAND_INS, specifier)),
+    Option.map((name) => file(local(`stand-ins/${name}`))),
+  );
+
 /** @hime5 oxlint-typed-rules-tanstack.upstream-modules.tanstack */
 const tanstack = upstreamModules({
   name: "tanstack",
   resolve: (id, importer) =>
     groupIn(TANSTACK_TEST, "plugin", importer).pipe(
-      Option.flatMap((plugin) => tanstackModuleOf(plugin, id)),
+      Option.flatMap((plugin) =>
+        Option.orElse(standInOf(id, importer), () => tanstackModuleOf(plugin, id)),
+      ),
     ),
   load: (payload) => {
     if (payload === PARSER) return 'export const meta = { name: "oxc" };';

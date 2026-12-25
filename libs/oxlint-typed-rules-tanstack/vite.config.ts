@@ -28,6 +28,7 @@ export default defineConfig({
         replacement: "upstream/rules/no-client-code-in-server-component.ts",
       },
     ],
+    requiringTypescript: ["@tanstack/eslint-plugin-router"],
     inline: [
       "@tanstack/eslint-plugin-query",
       "@tanstack/eslint-plugin-router",
@@ -35,9 +36,10 @@ export default defineConfig({
     ],
     include: [
       "src/**/*.test.ts",
+      "upstream/added/*.test.ts",
       "upstream/src/__tests__/*.test.ts",
       "upstream/tanstack-query/src/__tests__/*.test.ts",
-      "upstream/tanstack-router/src/__tests__/*.test.ts",
+      "upstream/tanstack-router/packages/eslint-plugin-router/src/__tests__/*.test.ts",
     ],
   })),
 });

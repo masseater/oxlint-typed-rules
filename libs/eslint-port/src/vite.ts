@@ -2,10 +2,10 @@ import { pathToFileURL } from "node:url";
 
 import { library } from "@r_masseater/msch/library";
 import { lockedCache } from "@r_masseater/msch/locked-inputs";
-import { toJson } from "@r_masseater/quinvaro";
+import { toJson, withoutSuffix } from "@r_masseater/quinvaro";
 import * as attw from "@r_masseater/vpa-attw/module";
-import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
-import type { UserConfig } from "vite-plus";
+import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
+import type { Plugin, UserConfig } from "vite-plus";
 
 type LibraryOptions = Parameters<typeof library>[0];
 
@@ -44,28 +44,98 @@ const shimAliases = pipe(
   })),
 );
 
-/** @hime5 eslint-port.vite.typescript-default-plugin */
-const typescriptDefault = {
-  name: "typescript-default-export",
-  enforce: "pre",
-  resolveId: (id: string): string | undefined =>
-    Option.getOrUndefined(Option.liftPredicate(VIRTUAL_TYPESCRIPT, () => id === "typescript")),
-  load: (id: string): string | undefined =>
-    Option.getOrUndefined(
-      Option.liftPredicate(TYPESCRIPT_DEFAULT_MODULE, () => id === VIRTUAL_TYPESCRIPT),
-    ),
-} as const;
+/** @hime5 eslint-port.vite.node-module */
+const NODE_MODULE = "node:module";
+
+/** @hime5 eslint-port.vite.stand-in-plugin */
+interface StandInPlugin {
+  readonly name: string;
+  readonly enforce: "pre";
+  readonly resolveId: (id: string, importer: string | undefined) => string | undefined;
+  readonly load: (id: string) => string | undefined;
+}
+
+const isInPackage =
+  (importer: string) =>
+  (name: string): boolean =>
+    Str.includes(`/node_modules/${name}/`)(importer);
+
+const typescriptStandIn = (requiringPackages: readonly string[]): StandInPlugin => {
+  const standIns: Readonly<Record<string, (importer: string) => Option.Option<string>>> = {
+    typescript: () => Option.some(VIRTUAL_TYPESCRIPT),
+    [NODE_MODULE]: (importer) =>
+      Option.liftPredicate(local("node-module.ts"), () =>
+        pipe(requiringPackages, Arr.some(isInPackage(importer))),
+      ),
+  };
+  return {
+    name: "typescript-stand-in",
+    enforce: "pre",
+    resolveId: (id, importer = "") =>
+      Rec.get(standIns, id).pipe(
+        Option.flatMap((standInFor) => standInFor(importer)),
+        Option.getOrUndefined,
+      ),
+    load: (id) =>
+      Option.getOrUndefined(
+        Option.liftPredicate(TYPESCRIPT_DEFAULT_MODULE, () => id === VIRTUAL_TYPESCRIPT),
+      ),
+  };
+};
 
 /** @hime5 eslint-port.vite.test-aliases */
 const testAliases = [
   { find: "@typescript-eslint/rule-tester", replacement: local("../upstream/rule-tester.ts") },
   { find: "vitest", replacement: "vite-plus/test" },
+  { find: NODE_MODULE, replacement: NODE_MODULE },
 ] as const;
+
+/** @hime5 eslint-port.vite.examples-query */
+const EXAMPLES_QUERY = "?examples";
+
+/** @hime5 eslint-port.vite.example-stand-ins */
+const EXAMPLE_STAND_INS: Readonly<Record<string, string>> = {
+  vitest: local("upstream-examples/test-api.ts"),
+  "vite-plus/lint/plugins-dev": local("upstream-examples/rule-tester.ts"),
+};
+
+/** @hime5 eslint-port.vite.upstream-file */
+const UPSTREAM_FILE = /^\/.*\/upstream\/.*\.ts$/u;
+
+const asExamples = (id: string): string => {
+  if (UPSTREAM_FILE.test(id)) {
+    return `${id}${EXAMPLES_QUERY}`;
+  }
+  return id;
+};
+
+/** @hime5 eslint-port.vite.upstream-examples-plugin */
+const upstreamExamples: Plugin = {
+  name: "upstream-examples",
+  enforce: "pre",
+  resolveId(id, importer = "") {
+    const resolveFrom = (from: string): Promise<string | undefined> =>
+      Effect.promise(() => this.resolve(id, from, { skipSelf: true })).pipe(
+        Effect.map((resolved) => Option.fromNullishOr(resolved)),
+        Effect.map(Option.map((found) => asExamples(found.id))),
+        Effect.map(Option.getOrUndefined),
+        Effect.runPromise,
+      );
+    return Option.liftPredicate(importer, Str.endsWith(EXAMPLES_QUERY)).pipe(
+      Option.map(withoutSuffix(EXAMPLES_QUERY)),
+      Option.map((from) =>
+        Option.getOrElse(Rec.get(EXAMPLE_STAND_INS, id), () => resolveFrom(from)),
+      ),
+      Option.getOrUndefined,
+    );
+  },
+};
 
 /** @hime5 eslint-port.vite.port-options */
 interface PortOptions {
   readonly upstreamPlugins: readonly NonNullable<UserConfig["plugins"]>[number][];
   readonly aliases?: readonly { readonly find: string; readonly replacement: string }[];
+  readonly requiringTypescript?: readonly string[];
   readonly inline: readonly (string | RegExp)[];
   readonly include: readonly string[];
 }
@@ -78,10 +148,13 @@ const KEPT_OUT = String.raw`effect(?:\/|$)|tsrs\/|@r_masseater\/oxlint-typed-rul
 /** @hime5 eslint-port.vite.fixture-inputs */
 const FIXTURE_INPUTS = ["!.fixtures", "!.fixtures/**"];
 
-const portPack = (directory: string): LibraryOptions => ({
+const portPack = (
+  directory: string,
+  { requiringTypescript = [] }: Pick<PortOptions, "requiringTypescript">,
+): LibraryOptions => ({
   directory,
   inputOptions: { experimental: { attachDebugInfo: "none" } },
-  plugins: [typescriptDefault],
+  plugins: [typescriptStandIn(requiringTypescript)],
   alias: SHIMS,
   deps: {
     alwaysBundle: [new RegExp(`^(?!${KEPT_OUT})`, "u")],
@@ -115,9 +188,9 @@ const aliasesOf =
 
 const portSettings = (
   directory: string,
-  { upstreamPlugins, aliases = [], inline, include }: PortOptions,
+  { upstreamPlugins, aliases = [], requiringTypescript = [], inline, include }: PortOptions,
 ): PortSettings => ({
-  plugins: [...upstreamPlugins, typescriptDefault],
+  plugins: [upstreamExamples, ...upstreamPlugins, typescriptStandIn(requiringTypescript)],
   resolve: { alias: [...shimAliases, ...testAliases, ...aliasesOf(directory)(aliases)] },
   test: {
     isolate: false,
@@ -133,7 +206,7 @@ export const portConfig = (
   options: PortOptions,
 ): Promise<PortSettings & Pick<UserConfig, "pack">> =>
   Effect.runPromise(
-    Effect.promise(() => library(portPack(directory))).pipe(
+    Effect.promise(() => library(portPack(directory, options))).pipe(
       Effect.andThen((pack) => Effect.succeed({ ...portSettings(directory, options), pack })),
     ),
   );

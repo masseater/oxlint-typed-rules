@@ -60,7 +60,10 @@
     "@tanstack/eslint-plugin-query": "catalog:",
     "@tanstack/eslint-plugin-router": "catalog:",
     "@tanstack/eslint-plugin-start": "catalog:",
+    "@tanstack/history": "catalog:",
     "@tanstack/oracles": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/router-core": "catalog:",
     "@tsconfig/strictest": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -105,12 +108,12 @@
     "npm:@tanstack/eslint-plugin-query": {
       "reviewed": "5.108.9",
       "verdict": "adopted",
-      "reason": "All rules, configs and tests are the ones of 5.108.9, which changes only the order of imports since 5.105.3."
+      "reason": "All rules, configs and tests are the ones of 5.108.9, which changes only the order of imports since 5.105.3. Its test of mutation-property-order generates no example that must be reported, so upstream/added holds 3 of our own."
     },
     "npm:@tanstack/eslint-plugin-router": {
       "reviewed": "1.163.0",
-      "verdict": "changed",
-      "reason": "The rules and configs of 1.163.0 are ported except prefer-structural-sharing, which needs type information and fails 94 of its upstream tests here; its upstream test also loads @typescript-eslint/rule-tester and the TanStack Router monorepo sources, so it is left out."
+      "verdict": "adopted",
+      "reason": "All rules, configs and tests are the ones of 1.163.0. The test of prefer-structural-sharing reads the declarations of the published @tanstack/react-router, @tanstack/router-core and @tanstack/history instead of the monorepo sources."
     },
     "npm:@tanstack/eslint-plugin-start": {
       "reviewed": "0.1.0",
