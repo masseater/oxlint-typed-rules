@@ -11,7 +11,7 @@ Every entry point is registered in `jsPlugins`, and every rule id starts with th
 
 | Entry point                                       | Rule prefix       | Configs                                                                                      |
 | ------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
-| `@r_masseater/oxlint-typed-rules-tanstack/start`  | `tanstack-start`  | none; enable `no-client-code-in-server-component` and `no-async-client-component` by name    |
+| `@r_masseater/oxlint-typed-rules-tanstack/start`  | `tanstack-start`  | `recommended`, `flat/recommended`                                                            |
 | `@r_masseater/oxlint-typed-rules-tanstack/query`  | `tanstack-query`  | `recommended`, `recommendedStrict`, `flat/recommended`, `flat/recommended-strict`            |
 | `@r_masseater/oxlint-typed-rules-tanstack/router` | `tanstack-router` | `recommended`, `react-recommended`, `react-recommended-type-checked` and their `flat/` forms |
 
@@ -50,12 +50,12 @@ Result: `vp lint` (or `oxlint`) reports, for example, `tanstack-start(no-client-
 
 ### Let the rules find the type information
 
-Nothing is configured for types. For each linted file the package asks `tsrs` for the project that owns it, the `tsconfig.json` that includes the file, and `tsrs` falls back to a project of its own when none does. Imports between files resolve through that project, which is how `no-client-code-in-server-component` follows `renderServerComponent(<Widget />)` into the file that defines `Widget`.
+Nothing is configured for types. A linted file is checked in the program of the nearest `tsconfig.json` above it that contains the file, where the projects a config references are searched before the next directory up. A file that no config contains is checked on its own. Imports between files resolve through that program, which is how `no-client-code-in-server-component` follows `renderServerComponent(<Widget />)` into the file that defines `Widget`.
 When the text oxlint lints differs from the file on disk, that text replaces the file in the program, so unsaved editor buffers are checked as typed.
 
 ### Spread a config, then override single rules
 
-The configs of `query` and `router` are `{ rules }` objects whose keys already carry the prefix from the table, and whose values are only `"error"`, `"warn"` or `"off"`.
+The configs are `{ rules }` objects whose keys already carry the prefix from the table, and whose values are only `"error"`, `"warn"` or `"off"`.
 Spread one, then write the rules whose severity differs after it:
 
 ```ts

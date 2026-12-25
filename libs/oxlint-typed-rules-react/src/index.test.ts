@@ -1,3 +1,4 @@
+import type upstreamReact from "@eslint-react/eslint-plugin";
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Record as Rec, pipe } from "effect";
@@ -7,11 +8,17 @@ import eslintReact from "./index.ts";
 /** @hime5 oxlint-typed-rules-react.test.configs.checkpoint */
 const CONFIG = "config";
 
-type ConfigName = keyof typeof eslintReact.configs;
+type UpstreamConfigs = typeof upstreamReact.configs;
+
+/** @hime5 oxlint-typed-rules-react.test.configs.upstream-name */
+type ConfigName = keyof {
+  [Name in keyof UpstreamConfigs as string extends Name ? never : Name]: UpstreamConfigs[Name];
+};
 
 /** @hime5 oxlint-typed-rules-react.test.configs.rules-turned-on */
 const RULES_TURNED_ON: Readonly<Record<ConfigName, number>> = {
   all: 82,
+  "all-type-checked": 87,
   "disable-conflict-eslint-plugin-react": 0,
   "disable-conflict-eslint-plugin-react-hooks": 0,
   "disable-dom": 0,

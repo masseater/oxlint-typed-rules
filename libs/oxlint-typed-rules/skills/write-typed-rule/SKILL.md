@@ -11,7 +11,8 @@ oxlint gives a JS plugin rule no type information: `context.sourceCode.parserSer
 ## Requirements
 
 - Install the package as a dev dependency together with its peers `tsrs` (the TypeScript 7 compiler) and `effect`: `vp add -D @r_masseater/oxlint-typed-rules tsrs effect`.
-- For each linted file the package asks `tsrs` for the project that owns it, the `tsconfig.json` that includes the file, and `tsrs` falls back to a project of its own when none does. Imports between files resolve through that project. When the text oxlint lints differs from the file on disk, that text replaces the file in the program, so unsaved editor buffers are checked as typed.
+- A linted file is checked in the program of the nearest `tsconfig.json` or `jsconfig.json` above it that contains the file. The projects in the `references` of a config are searched before the next directory up. A config contains the files it lists and, unless it is `composite`, the files that those import. A file that no config contains is checked on its own with the compiler options TypeScript gives a file without a config. The files linted before make no difference.
+- When the text oxlint lints differs from the file on disk, that text takes the place of the file in the program, so unsaved editor buffers are checked as typed. Every other file is read once, until a file is linted for the second time or with a changed text, as in an editor. From then on every lint reads the files again.
 - When oxlint already has the rule of the same name built in, or runs it through tsgolint (the `typescript/` rules such as `no-floating-promises`), enable that one instead. With tsgolint enabled as well, type information is built twice and memory grows by that much.
 
 ## Setup
@@ -107,16 +108,17 @@ Result: `vp lint` reports `serialize(no-stringify-collection)` on `JSON.stringif
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `getTypeAtLocation(esTreeNode)`         | the type of an ESTree node                                                                                                                                                                |
 | `getSymbolAtLocation(esTreeNode)`       | its symbol, or `undefined`                                                                                                                                                                |
-| `esTreeNodeToTSNodeMap.get(esTreeNode)` | the deepest `tsrs` node with exactly the same range, or the source file when none has it                                                                                                  |
-| `tsNodeToESTreeNodeMap.get(tsNode)`     | the ESTree node with the same range, or `undefined` when the `tsrs` node is in another file                                                                                               |
+| `esTreeNodeToTSNodeMap.get(esTreeNode)` | the `tsrs` node that typescript-eslint pairs with it, or the innermost `tsrs` node around an ESTree node that has none, such as `TSTypeAnnotation`                                        |
+| `tsNodeToESTreeNodeMap.get(tsNode)`     | the ESTree node that typescript-eslint pairs with it, or `undefined` for a token, a node that only TypeScript has, such as `VariableDeclarationList`, and a node of another file          |
 | `program.getTypeChecker()`              | a checker with `getTypeAtLocation`, `getSymbolAtLocation`, `getAliasedSymbol`, `getTypeOfSymbol`, `getBaseConstraintOfType`, `getAwaitedType`, `getFullyQualifiedName` and `typeToString` |
+| `program.getSourceFiles()`              | the source files of the project, without declaration files and the files in `node_modules`                                                                                                |
 | `program.native`                        | the `tsrs` project, whose `checker` is the full TypeScript 7 checker                                                                                                                      |
 
 The type is typed `ParserServices | undefined`. With `withTypeInformation` it is always set when `create` runs, because the wrapper returns an empty visitor itself for a file that has no program; the `undefined` check only narrows the type.
 
 ### Use the narrow type surface, then `native` for the rest
 
-A type from `getTypeAtLocation` mirrors the old `typescript` API for what typescript-eslint rules read: `flags`, `symbol` and `getSymbol()`, `aliasSymbol`, `types`, `isUnion()`, `isLiteral()`, `isStringLiteral()`, `isNumberLiteral()`, `intrinsicName`, `value`, `getProperty(name)`, `getProperties()` and `getCallSignatures()`. A symbol has `name`, `getName()`, `flags`, `declarations` and `getDeclarations()`.
+A type from `getTypeAtLocation` mirrors the old `typescript` API for what typescript-eslint rules read: `flags`, `symbol` and `getSymbol()`, `aliasSymbol`, `types`, `isUnion()`, `isLiteral()`, `isStringLiteral()`, `isNumberLiteral()`, `intrinsicName`, `value`, `getProperty(name)`, `getProperties()` and `getCallSignatures()`. As in `typescript`, the types `true` and `false` have an `intrinsicName` and no `value`, and `isLiteral()` is false for them. A symbol has `name`, `getName()`, `flags`, `declarations` and `getDeclarations()`.
 For anything else, use `type.native`, a `tsrs` `Type` with methods such as `isUnionType()`, `isIntersectionType()`, `isObjectType()` and `getTypes()`, together with `services.program.native.checker`:
 
 ```ts
@@ -177,6 +179,7 @@ A union such as `Map<string, number> | undefined` has no symbol, so `getSymbol()
 ## 出典
 
 - [typed-rule.ts](../../src/typed-rule/typed-rule.ts)
-- [parser-services.ts](../../src/typed-rule/parser-services.ts)
+- [parser-services.ts](../../src/typed-rule/parser-services.ts), [node-maps.ts](../../src/typed-rule/node-maps.ts)
+- [placement.ts](../../src/placement.ts), [projects.ts](../../src/projects.ts)
 - [compat.ts](../../src/compat.ts), [compat-type.ts](../../src/compat-type.ts), [compat-symbol.ts](../../src/compat-symbol.ts)
 - [index.ts](../../src/index.ts)

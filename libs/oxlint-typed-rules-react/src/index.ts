@@ -19,6 +19,7 @@ interface Config {
 /** @hime5 oxlint-typed-rules-react.config-name */
 type ConfigName =
   | "all"
+  | "all-type-checked"
   | "disable-conflict-eslint-plugin-react"
   | "disable-conflict-eslint-plugin-react-hooks"
   | "disable-dom"

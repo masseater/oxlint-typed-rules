@@ -92,19 +92,32 @@ const textOf = <Err, Req>(
   stream: Stream.Stream<Uint8Array, Err, Req>,
 ): Effect.Effect<string, Err, Req> => stream.pipe(Stream.decodeText(), Stream.mkString);
 
+/** @hime5 eslint-port.skill-grading.run-options */
+interface RunOptions {
+  readonly cwd: string;
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+/** @hime5 eslint-port.skill-grading.output */
+interface Output {
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
 const run = (
   command: string,
   args: readonly string[],
-  cwd: string,
-): Effect.Effect<string, PlatformError.PlatformError, ChildProcessSpawner.ChildProcessSpawner> =>
+  options: RunOptions,
+): Effect.Effect<Output, PlatformError.PlatformError, ChildProcessSpawner.ChildProcessSpawner> =>
   Effect.scoped(
     Effect.gen(function* runCommand() {
-      const handle = yield* ChildProcess.make(command, args, { cwd, stdin: "ignore" });
+      const inherited = { extendEnv: true, stdin: "ignore" } as const;
+      const handle = yield* ChildProcess.make(command, args, { ...options, ...inherited });
       const [stdout, stderr] = yield* Effect.all(
         [textOf(handle.stdout), textOf(handle.stderr), handle.exitCode],
         { concurrency: "unbounded" },
       );
-      return `${stdout}${stderr}`;
+      return { stdout, stderr };
     }),
   );
 
@@ -199,6 +212,44 @@ const failureLines = (diagnostics: readonly Diagnostic[]): string =>
     Arr.join("; "),
   );
 
+/** @hime5 eslint-port.skill-grading.lint-run */
+interface LintRun {
+  readonly packageDirectory: string;
+  readonly paths: readonly string[];
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+const lintDiagnostics = (
+  project: string,
+  { packageDirectory, paths, env = {} }: LintRun,
+): Effect.Effect<readonly Diagnostic[], GradeError, Services> =>
+  Effect.gen(function* lint() {
+    const bin = yield* oxlintBin(packageDirectory).pipe(
+      Effect.mapError(failedWith("oxlint is missing")),
+    );
+    const args = ["-c", CONFIG_FILE, "--threads=1", "--format", "json", ...paths];
+    const { stdout, stderr } = yield* run(bin, args, { cwd: project, env }).pipe(
+      Effect.mapError(failedWith("oxlint did not run")),
+    );
+    const report = yield* decodeReport(stdout).pipe(
+      Effect.mapError(() => failed(`oxlint did not lint: ${stdout}${stderr}`)),
+    );
+    return report.diagnostics;
+  });
+
+const messageLine = (diagnostic: Diagnostic): string =>
+  Bool.match(Str.startsWith(PLUGIN_FAILURE)(diagnostic.message), {
+    onTrue: () => `${diagnostic.filename} failed: ${failureLines([diagnostic])}`,
+    onFalse: () => `${diagnostic.filename} ${diagnostic.message}`,
+  });
+
+/** @stability experimental */
+export const lintedMessages = (
+  project: string,
+  lintRun: LintRun,
+): Effect.Effect<readonly string[], GradeError, Services> =>
+  lintDiagnostics(project, lintRun).pipe(Effect.map(Arr.map(messageLine)));
+
 /** @stability experimental */
 export const lintedPlaces = (
   project: string,
@@ -206,20 +257,12 @@ export const lintedPlaces = (
   packageDirectory: string,
 ): Effect.Effect<readonly string[], GradeError, Services> =>
   Effect.gen(function* lint() {
-    const bin = yield* oxlintBin(packageDirectory).pipe(
-      Effect.mapError(failedWith("oxlint is missing")),
-    );
-    const output = yield* run(bin, ["-c", CONFIG_FILE, "--format", "json", "src"], project).pipe(
-      Effect.mapError(failedWith("oxlint did not run")),
-    );
-    const report = yield* decodeReport(output).pipe(
-      Effect.mapError(() => failed(`oxlint did not lint: ${Str.trim(output)}`)),
-    );
-    const failures = failureLines(report.diagnostics);
+    const diagnostics = yield* lintDiagnostics(project, { packageDirectory, paths: ["src"] });
+    const failures = failureLines(diagnostics);
     if (Str.isNonEmpty(failures)) {
       return yield* failed(`the plugin failed: ${failures}`);
     }
-    return pipe(report.diagnostics, Arr.filter(watchedBy(plugins)), Arr.map(placeOf), Arr.dedupe);
+    return pipe(diagnostics, Arr.filter(watchedBy(plugins)), Arr.map(placeOf), Arr.dedupe);
   });
 
 const sameMembers = (left: readonly string[], right: readonly string[]): boolean =>
@@ -257,9 +300,11 @@ export const lintConfigOf = (project: string): Effect.Effect<string, GradeError,
     const url = yield* path
       .toFileUrl(path.join(project, "lint.config.ts"))
       .pipe(Effect.mapError(failedWith("lint.config.ts has no URL")));
-    return yield* run("node", ["--input-type=module", "-e", LOAD_LINT, url.href], project).pipe(
+    const args = ["--input-type=module", "-e", LOAD_LINT, url.href];
+    const { stdout, stderr } = yield* run("node", args, { cwd: project }).pipe(
       Effect.mapError(failedWith("lint.config.ts does not load")),
     );
+    return `${stdout}${stderr}`;
   });
 
 const candidateText = (

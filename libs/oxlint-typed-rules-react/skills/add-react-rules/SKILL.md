@@ -45,7 +45,7 @@ Result: `vp lint` (or `oxlint`) reports, for example, `@eslint-react(no-array-in
 
 ### Let the rules find the type information
 
-Nothing is configured for types. For each linted file the package asks `tsrs` for the project that owns it, the `tsconfig.json` that includes the file, and `tsrs` falls back to a project of its own when none does. When the text oxlint lints differs from the file on disk, that text replaces the file in the program, so unsaved editor buffers are checked as typed.
+Nothing is configured for types. A linted file is checked in the program of the nearest `tsconfig.json` above it that contains the file, where the projects a config references are searched before the next directory up. A file that no config contains is checked on its own. When the text oxlint lints differs from the file on disk, that text replaces the file in the program, so unsaved editor buffers are checked as typed.
 
 ### Take a config, then override single rules
 

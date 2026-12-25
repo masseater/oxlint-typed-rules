@@ -21,6 +21,10 @@ Wrap a rule with `withTypeInformation` and read `context.sourceCode.parserServic
 
 The rules of ESLint plugins that need type information run through the packages built on this one, published as `@r_masseater/oxlint-typed-rules-*` from the same repository.
 
+## Traces
+
+When `OTEL_TRACES_EXPORTER` is set, the time spent on building each program goes to the endpoint in the other `OTEL_*` variables as a span named `oxlint-typed-rules.open-file` once linting has finished.
+
 ## Moving from 0.17
 
 Version 0.17 shipped the ported rules as the subpaths `/react`, `/drizzle`, `/tanstack-query`, `/tanstack-router`, `/tanstack-start` and `/remotion` of this package.
