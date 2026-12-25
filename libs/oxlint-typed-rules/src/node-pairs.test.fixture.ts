@@ -280,11 +280,19 @@ export const MEMBERS_SOURCE: Readonly<Record<string, string>> = {
   High = "high",
 }
 type Pair = "left" | 2;
+interface Named {
+  readonly name: string;
+}
+class Box {
+  constructor(readonly size: number) {}
+}
 declare const flag: boolean;
 declare const pair: Pair;
 declare const anything: any;
 declare const unknown: unknown;
 declare const unique: unique symbol;
+declare const shape: Named;
+declare const both: Box & Named;
 const yes = true;
 const no = false;
 const word = "word";
@@ -300,6 +308,9 @@ const missing = undefined;
 const maybe = flag ? yes : nothing;
 const list = [word];
 const named = { name: word };
+const box = new Box(1);
+const makesBoxes = Box;
+const found = /a/u;
 `,
 };
 
@@ -307,12 +318,16 @@ const named = { name: word };
 export const TYPE_MEMBERS: readonly string[] = [
   "anything: intrinsicName=any",
   "big: isLiteral value=false 12",
+  "both: isIntersection",
+  "box: isClass symbol=Box",
   "count: isLiteral isNumberLiteral value=1",
   "empty: isLiteral isStringLiteral value=",
   "flag: isUnion intrinsicName=boolean",
+  "found: symbol=RegExp (built in)",
   "high: isLiteral isStringLiteral value=high symbol=High",
-  "list: symbol=Array",
+  "list: symbol=Array (built in)",
   "low: isLiteral isNumberLiteral value=0 symbol=Low",
+  "makesBoxes: symbol=Box new=Box",
   "maybe: isUnion",
   "minus: isLiteral isNumberLiteral value=-1",
   "missing: intrinsicName=undefined",
@@ -321,6 +336,7 @@ export const TYPE_MEMBERS: readonly string[] = [
   "no: intrinsicName=false",
   "nothing: intrinsicName=null",
   "pair: isUnion aliasSymbol=Pair",
+  "shape: symbol=Named",
   "unique: symbol=unique",
   "unknown: intrinsicName=unknown",
   "word: isLiteral isStringLiteral value=word",

@@ -101,22 +101,22 @@ Result: `vp lint` reports `serialize(no-stringify-collection)` on `JSON.stringif
 
 `withTypeInformation(rule)` takes `{ meta, create }` and returns a rule for `rules` of a plugin. Inside `create`, `context.sourceCode.parserServices` has:
 
-| Member                                  | Gives                                                                                                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getTypeAtLocation(esTreeNode)`         | the type of an ESTree node                                                                                                                                                                |
-| `getSymbolAtLocation(esTreeNode)`       | its symbol, or `undefined`                                                                                                                                                                |
-| `esTreeNodeToTSNodeMap.get(esTreeNode)` | the `tsrs` node that typescript-eslint pairs with it, or the innermost `tsrs` node around an ESTree node that has none, such as `TSTypeAnnotation`                                        |
-| `tsNodeToESTreeNodeMap.get(tsNode)`     | the ESTree node that typescript-eslint pairs with it, or `undefined` for a token, a node that only TypeScript has, such as `VariableDeclarationList`, and a node of another file          |
-| `program.getTypeChecker()`              | a checker with `getTypeAtLocation`, `getSymbolAtLocation`, `getAliasedSymbol`, `getTypeOfSymbol`, `getBaseConstraintOfType`, `getAwaitedType`, `getFullyQualifiedName` and `typeToString` |
-| `program.getSourceFiles()`              | the source files of the project, without declaration files and the files in `node_modules`                                                                                                |
-| `program.native`                        | the `tsrs` project, whose `checker` is the full TypeScript 7 checker                                                                                                                      |
+| Member                                  | Gives                                                                                                                                                                                                                |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getTypeAtLocation(esTreeNode)`         | the type of an ESTree node                                                                                                                                                                                           |
+| `getSymbolAtLocation(esTreeNode)`       | its symbol, or `undefined`                                                                                                                                                                                           |
+| `esTreeNodeToTSNodeMap.get(esTreeNode)` | the `tsrs` node that typescript-eslint pairs with it, or the innermost `tsrs` node around an ESTree node that has none, such as `TSTypeAnnotation`                                                                   |
+| `tsNodeToESTreeNodeMap.get(tsNode)`     | the ESTree node that typescript-eslint pairs with it, or `undefined` for a token, a node that only TypeScript has, such as `VariableDeclarationList`, and a node of another file                                     |
+| `program.getTypeChecker()`              | a checker with the methods of `CompatChecker`, such as `getTypeAtLocation`, `getAliasedSymbol`, `getTypeOfSymbol`, `getAwaitedType`, `getResolvedSignature`, `getPropertiesOfType`, `isArrayType` and `typeToString` |
+| `program.getSourceFiles()`              | the source files of the project, without declaration files and the files in `node_modules`                                                                                                                           |
+| `program.native`                        | the `tsrs` project, whose `checker` is the full TypeScript 7 checker                                                                                                                                                 |
 
 `withTypeInformation` returns an empty visitor for a file that is not TypeScript or JavaScript, such as a `.vue` file, so `parserServices` is always set when `create` runs. `withOptionalTypeInformation` runs the rule on those files too, with `parserServices` set to `undefined`.
 
 ### Use the narrow type surface, then `native` for the rest
 
-A type from `getTypeAtLocation` mirrors the old `typescript` API for what typescript-eslint rules read: `flags`, `symbol` and `getSymbol()`, `aliasSymbol`, `types`, `isUnion()`, `isLiteral()`, `isStringLiteral()`, `isNumberLiteral()`, `intrinsicName`, `value`, `getProperty(name)`, `getProperties()` and `getCallSignatures()`. As in `typescript`, the types `true` and `false` have an `intrinsicName` and no `value`, and `isLiteral()` is false for them. A symbol has `name`, `getName()`, `flags`, `declarations` and `getDeclarations()`.
-For anything else, use `type.native`, a `tsrs` `Type` with methods such as `isUnionType()`, `isIntersectionType()`, `isObjectType()` and `getTypes()`, together with `services.program.native.checker`:
+A type from `getTypeAtLocation` mirrors the old `typescript` API for what typescript-eslint rules read: `flags`, `symbol` and `getSymbol()`, `aliasSymbol`, `types`, `isUnion()`, `isIntersection()`, `isClass()`, `isLiteral()`, `isStringLiteral()`, `isNumberLiteral()`, `intrinsicName`, `value`, `getProperty(name)`, `getProperties()`, `getCallSignatures()` and `getConstructSignatures()`. As in `typescript`, the types `true` and `false` have an `intrinsicName` and no `value`, and `isLiteral()` is false for them. A symbol has `name`, `getName()`, `flags`, `declarations` and `getDeclarations()`. A signature has `declaration`, `parameters` and `getReturnType()`.
+For anything else, use `type.native`, a `tsrs` `Type` with methods such as `isObjectType()`, `isTypeParameter()` and `isTemplateLiteralType()`, together with `services.program.native.checker`:
 
 ```ts
 import type { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
@@ -129,8 +129,8 @@ type ParserServices = TypedContext["sourceCode"]["parserServices"];
 export const describeType = (services: ParserServices, node: ESTree.Expression): string => {
   const type = services.getTypeAtLocation(node).native;
   const checker = services.program.native.checker;
-  return type.isIntersectionType()
-    ? `intersection ${checker.typeToString(type)}`
+  return type.isTemplateLiteralType()
+    ? `template ${checker.typeToString(type)}`
     : checker.typeToString(type);
 };
 ```

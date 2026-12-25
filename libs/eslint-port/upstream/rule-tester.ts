@@ -1,4 +1,4 @@
-import { Array, Boolean as Bool, Option, Predicate, pipe } from "effect";
+import { Array, Boolean as Bool, Option, Predicate, String as Str, pipe } from "effect";
 import type { Rule } from "vite-plus/lint/plugins";
 import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
 
@@ -16,6 +16,7 @@ export type Hook = (fn: () => void) => void;
 /** @hime5 eslint-port.test.upstream-rule-tester.upstream-parser-options */
 export interface UpstreamParserOptions {
   readonly ecmaFeatures?: Readonly<{ jsx?: boolean | undefined }> | undefined;
+  readonly projectService?: boolean | undefined;
   readonly tsconfigRootDir?: string | undefined;
 }
 
@@ -49,6 +50,11 @@ const defaultFilename = (config: UpstreamConfig, testCase: TestCase): string =>
     onFalse: () => TS_FILENAME,
   });
 
+const locatedIn = (rootDirectory: string, filename: string): string =>
+  Option.liftPredicate(filename, Str.startsWith("/")).pipe(
+    Option.getOrElse(() => `${rootDirectory}/${filename}`),
+  );
+
 const located =
   (config: UpstreamConfig) =>
   <Case extends TestCase>(testCase: Case): Case => {
@@ -61,7 +67,7 @@ const located =
         Option.flatMap(({ tsconfigRootDir }) => Option.fromNullishOr(tsconfigRootDir)),
         Option.match({
           onNone: () => filename,
-          onSome: (rootDirectory) => `${rootDirectory}/${filename}`,
+          onSome: (rootDirectory) => locatedIn(rootDirectory, filename),
         }),
       ),
     };

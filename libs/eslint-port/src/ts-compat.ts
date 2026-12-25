@@ -1,6 +1,6 @@
 import { Array as Arr, Function, Option, Predicate } from "effect";
 import { NodeFlags, SyntaxKind } from "tsrs/ast";
-import type { Node } from "tsrs/ast";
+import type { Decorator, Modifier, Node, TypeNode, TypeParameterDeclaration } from "tsrs/ast";
 import {
   isArrayBindingPattern,
   isArrowFunction,
@@ -14,6 +14,7 @@ import {
   isExpressionStatement,
   isFunctionDeclaration,
   isFunctionExpression,
+  isFunctionTypeNode,
   isIdentifier,
   isImportClause,
   isImportSpecifier,
@@ -42,14 +43,15 @@ import {
   isStringLiteral,
   isTypeAliasDeclaration,
   isTypeLiteralNode,
-  isTypeParameterDeclaration,
+  isTypeParameterDeclaration as isNativeTypeParameterDeclaration,
   isTypeQueryNode,
   isTypeReferenceNode,
   isUnionTypeNode,
   isVariableDeclaration,
+  isVariableDeclarationList,
   isVariableStatement,
 } from "tsrs/ast/is";
-import { JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";
+import { IndexKind, JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";
 
 /** @hime5 eslint-port.ts-compat.function-like-kinds */
 const FUNCTION_LIKE_KINDS: ReadonlySet<SyntaxKind> = new Set([
@@ -82,9 +84,38 @@ export const forEachChild: {
     node.forEachChild(visit),
 );
 
+/** @hime5 eslint-port.ts-compat.modified-node */
+interface ModifiedNode extends Node {
+  readonly modifiers?: Iterable<Decorator | Modifier> | undefined;
+}
+
+export const canHaveModifiers = (node: Node): node is ModifiedNode =>
+  Predicate.hasProperty(node, "modifiers");
+
+const isModifier = (node: Decorator | Modifier): node is Modifier =>
+  node.kind !== SyntaxKind.Decorator;
+
+export const getModifiers = ({ modifiers }: ModifiedNode): readonly Modifier[] | undefined =>
+  Option.fromUndefinedOr(modifiers).pipe(Option.map(Arr.filter(isModifier)), Option.getOrUndefined);
+
+/** @hime5 eslint-port.ts-compat.legacy-type-parameter-declaration */
+interface LegacyTypeParameterDeclaration extends TypeParameterDeclaration {
+  readonly default?: TypeNode | undefined;
+}
+
+export const isTypeParameterDeclaration = (node: Node): node is LegacyTypeParameterDeclaration => {
+  if (!isNativeTypeParameterDeclaration(node)) {
+    return false;
+  }
+  Object.defineProperty(node, "default", { configurable: true, value: node.defaultType });
+  return true;
+};
+
 /** @hime5 eslint-port.ts-compat.ts-namespace */
 export const ts = {
+  canHaveModifiers,
   forEachChild,
+  getModifiers,
   isArrayBindingPattern,
   isArrowFunction,
   isBindingElement,
@@ -98,6 +129,7 @@ export const ts = {
   isFunctionDeclaration,
   isFunctionExpression,
   isFunctionLike,
+  isFunctionTypeNode,
   isIdentifier,
   isImportClause,
   isImportSpecifier,
@@ -131,7 +163,9 @@ export const ts = {
   isTypeReferenceNode,
   isUnionTypeNode,
   isVariableDeclaration,
+  isVariableDeclarationList,
   isVariableStatement,
+  IndexKind,
   JsxEmit,
   NodeFlags,
   SymbolFlags,
@@ -152,6 +186,7 @@ export {
   isExpressionStatement,
   isFunctionDeclaration,
   isFunctionExpression,
+  isFunctionTypeNode,
   isIdentifier,
   isImportClause,
   isImportSpecifier,
@@ -180,12 +215,12 @@ export {
   isStringLiteral,
   isTypeAliasDeclaration,
   isTypeLiteralNode,
-  isTypeParameterDeclaration,
   isTypeQueryNode,
   isTypeReferenceNode,
   isUnionTypeNode,
   isVariableDeclaration,
+  isVariableDeclarationList,
   isVariableStatement,
 } from "tsrs/ast/is";
 export { NodeFlags, SyntaxKind } from "tsrs/ast";
-export { JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";
+export { IndexKind, JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";

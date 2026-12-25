@@ -20,18 +20,21 @@ const pairOf = (payload: string): readonly [string, string] => {
 
 /** @hime5 oxlint-typed-rules-react.upstream-modules.react-spec */
 const REACT_SPEC =
-  /\/upstream\/react\/plugins\/eslint-plugin-react-(?<plugin>[a-z-]+)\/src\/rules\/(?<rule>[^/]+)\/[^/]+\.spec\.ts$/u;
+  /\/upstream\/react\/plugins\/eslint-plugin(?:-react-(?<plugin>[a-z-]+))?\/src\/rules\/(?<rule>[^/]+)\/[^/]+\.spec\.ts$/u;
+
+/** @hime5 oxlint-typed-rules-react.upstream-modules.unstable */
+const UNSTABLE = "unstable";
 
 /** @hime5 oxlint-typed-rules-react.upstream-modules.react */
 const react = upstreamModules({
   name: "react",
   resolve: (id, importer) =>
-    Option.all({
-      plugin: groupIn(REACT_SPEC, "plugin", importer),
-      rule: groupIn(REACT_SPEC, "rule", importer),
-    }).pipe(
-      Option.filter(({ rule }) => id === `./${rule}`),
-      Option.map(({ plugin, rule }) => virtual(`${plugin}/${rule}`)),
+    groupIn(REACT_SPEC, "rule", importer).pipe(
+      Option.filter((rule) => id === `./${rule}`),
+      Option.map((rule) => {
+        const plugin = Option.getOrElse(groupIn(REACT_SPEC, "plugin", importer), () => UNSTABLE);
+        return virtual(`${plugin}/${rule}`);
+      }),
     ),
   load: (payload) => {
     const [plugin, rule] = pairOf(payload);

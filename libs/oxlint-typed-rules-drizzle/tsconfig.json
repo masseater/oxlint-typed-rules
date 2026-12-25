@@ -1,5 +1,6 @@
 {
   "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["node", "@r_masseater/msch/vite", "vite-plus/client"] },
   "include": ["src", "upstream", "vite.config.ts"],
   "exclude": ["upstream/drizzle/tests"]
 }

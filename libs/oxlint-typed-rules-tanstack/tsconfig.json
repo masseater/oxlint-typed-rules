@@ -1,9 +1,13 @@
 {
   "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "@r_masseater/msch/vite", "vite-plus/client"],
+    "paths": { "@typescript-eslint/rule-tester": ["../eslint-port/upstream/rule-tester.ts"] }
+  },
   "include": ["src", "upstream", "vite.config.ts"],
   "exclude": [
     "upstream/src/__tests__",
     "upstream/tanstack-query/src/__tests__",
-    "upstream/tanstack-router/src/__tests__"
+    "upstream/tanstack-router/packages"
   ]
 }
