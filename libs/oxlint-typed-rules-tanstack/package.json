@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/oxlint-typed-rules-tanstack",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Run the rules of TanStack Start, TanStack Query and TanStack Router, including the ones that need type information, as oxlint JS plugins on TypeScript 7.",
   "keywords": [
     "oxlint",
