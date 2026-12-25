@@ -2,6 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   msch: {
+    oracles: true,
     fallow: {
       dynamicallyLoaded: [
         "src/ts-api-utils.ts",

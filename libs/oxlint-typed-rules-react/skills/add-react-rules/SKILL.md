@@ -98,4 +98,4 @@ When oxlint also runs typed rules through tsgolint (the `typescript/` rules such
 - [README](../../README.md)
 - [package.json](../../package.json)
 - [index.ts](../../src/index.ts)
-- [index.test.ts](../../src/index.test.ts)
+- [index.boundary.test.ts](../../src/index.boundary.test.ts)

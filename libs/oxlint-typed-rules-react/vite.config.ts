@@ -5,6 +5,7 @@ import { upstreamPlugins } from "./upstream/modules.ts";
 
 export default defineConfig({
   msch: {
+    oracles: true,
     publish: { installSize: "0 B" },
     devDependencies: {
       "上流の ESLint プラグインのコードが eslint の型を読む": {

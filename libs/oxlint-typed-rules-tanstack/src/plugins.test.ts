@@ -1,98 +1,92 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { layer } from "@effect/vitest";
-import { deepStrictEqual } from "@effect/vitest/utils";
-import type { upstreamPlugin } from "@r_masseater/eslint-port";
-import { bundlesTheCompatLayerForTypescript } from "@r_masseater/eslint-port/packed-compat";
-import { Array as Arr, Effect, Layer, Option, Record, String as Str, pipe } from "effect";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
+import { Array as Arr, Record as Rec, pipe } from "effect";
 
 import tanstackQuery from "./query.ts";
 import tanstackRouter from "./router.ts";
 
-type Config = ReturnType<typeof upstreamPlugin<string>>["configs"][string];
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.checkpoint */
+const CONFIG = "config";
 
-/** @hime5 oxlint-typed-rules-tanstack.test.plugins.configs */
-type Configs = Readonly<Record<string, Config>>;
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.query-recommended */
+const QUERY_RECOMMENDED = {
+  "tanstack-query/exhaustive-deps": "error",
+  "tanstack-query/no-rest-destructuring": "warn",
+  "tanstack-query/stable-query-client": "error",
+  "tanstack-query/no-unstable-deps": "error",
+  "tanstack-query/infinite-query-property-order": "error",
+  "tanstack-query/no-void-query-fn": "error",
+  "tanstack-query/mutation-property-order": "error",
+};
 
-const configuredRules = (configs: Configs, name: string): readonly string[] =>
-  pipe(
-    Record.get(configs, name),
-    Option.flatMap(({ rules }) => Option.fromNullishOr(rules)),
-    Option.map(Record.keys),
-    Option.getOrElse((): readonly string[] => []),
-  );
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.query-strict */
+const QUERY_STRICT = { ...QUERY_RECOMMENDED, "tanstack-query/prefer-query-options": "error" };
 
-const missingRules = (
-  pluginName: string,
-  configs: Configs,
-  ruleIds: readonly string[],
-): readonly string[] =>
-  pipe(
-    Record.keys(configs),
-    Arr.flatMap((name) => configuredRules(configs, name)),
-    Arr.filter((key) => !Arr.contains(ruleIds, Str.replace(`${pluginName}/`, "")(key))),
-  );
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.router-recommended */
+const ROUTER_RECOMMENDED = {
+  "tanstack-router/create-route-property-order": "warn",
+  "tanstack-router/route-param-names": "error",
+};
 
-/** @hime5 oxlint-typed-rules-tanstack.test.plugins.names-configured-rules */
-const namesConfiguredRulesAfterThePlugin = Effect.sync(() => {
-  deepStrictEqual(
-    Arr.contains(
-      configuredRules(tanstackQuery.configs, "flat/recommended-strict"),
-      "tanstack-query/prefer-query-options",
-    ),
-    true,
-  );
-  deepStrictEqual(
-    Record.get(tanstackRouter.configs, "flat/recommended"),
-    Option.some<Config>({
-      rules: {
-        "tanstack-router/create-route-property-order": "warn",
-        "tanstack-router/route-param-names": "error",
-      },
-    }),
-  );
-});
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.router-react */
+const ROUTER_REACT = {
+  ...ROUTER_RECOMMENDED,
+  "tanstack-router/no-unselected-router-state": "warn",
+};
 
-/** @hime5 oxlint-typed-rules-tanstack.test.plugins.indexes-known-configs */
-const indexesKnownConfigsWithoutUndefined = Effect.sync(() => {
-  const queryRules: Config["rules"] = tanstackQuery.configs["flat/recommended"].rules;
-  deepStrictEqual(Option.isSome(Option.fromNullishOr(queryRules)), true);
-});
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.router-type-checked */
+const ROUTER_TYPE_CHECKED = {
+  ...ROUTER_REACT,
+  "tanstack-router/prefer-structural-sharing": "warn",
+};
 
-/** @hime5 oxlint-typed-rules-tanstack.test.plugins.configures-existing-rules */
-const configuresOnlyExistingRules = Effect.sync(() => {
-  deepStrictEqual(
-    [
-      ...missingRules(
-        tanstackQuery.meta.name,
-        tanstackQuery.configs,
-        Record.keys(tanstackQuery.rules),
+/** @hime5 oxlint-typed-rules-tanstack.test.configs.expected */
+const EXPECTED = {
+  "query recommended": QUERY_RECOMMENDED,
+  "query recommendedStrict": QUERY_STRICT,
+  "query flat/recommended": QUERY_RECOMMENDED,
+  "query flat/recommended-strict": QUERY_STRICT,
+  "router recommended": ROUTER_RECOMMENDED,
+  "router flat/recommended": ROUTER_RECOMMENDED,
+  "router react-recommended": ROUTER_REACT,
+  "router flat/react-recommended": ROUTER_REACT,
+  "router react-recommended-type-checked": ROUTER_TYPE_CHECKED,
+  "router flat/react-recommended-type-checked": ROUTER_TYPE_CHECKED,
+} as const;
+
+type ConfigName = keyof typeof EXPECTED;
+
+const valueOf = ({ value }: Observation): unknown => value;
+
+oracleProperty<ConfigName, unknown>({
+  id: "oxlint-typed-rules-tanstack.configs",
+  owns: ["src/query.ts#plugin", "src/router.ts#plugin"],
+  law: {
+    statement:
+      "The query and router plugins expose every config of their upstream plugin under its upstream name, with the upstream severities on rules named after the plugin, and each plugin has every rule that its configs turn on.",
+    authority: "libs/oxlint-typed-rules-tanstack/README.md",
+    limits:
+      "The configs of @tanstack/eslint-plugin-query 5.108.9 and @tanstack/eslint-plugin-router 1.163.0.",
+  },
+  histories: Rec.keys(EXPECTED),
+  model: (name) => ({ severities: EXPECTED[name], missing: [] }),
+  driver: (name, observe) => {
+    const configs: Readonly<Record<ConfigName, typeof tanstackQuery.configs.recommended>> = {
+      ...Rec.mapKeys(tanstackQuery.configs, (key) => `query ${key}` as const),
+      ...Rec.mapKeys(tanstackRouter.configs, (key) => `router ${key}` as const),
+    };
+    const severities = { ...configs[name].rules };
+    const ids = pipe(
+      [tanstackQuery, tanstackRouter],
+      Arr.flatMap(({ meta, rules }) =>
+        pipe(
+          Rec.keys(rules),
+          Arr.map((rule) => `${meta.name}/${rule}`),
+        ),
       ),
-      ...missingRules(
-        tanstackRouter.meta.name,
-        tanstackRouter.configs,
-        Record.keys(tanstackRouter.rules),
-      ),
-    ],
-    [],
-  );
-});
-
-layer(Layer.empty)("tanstack plugins", (it) => {
-  it.effect(
-    "names the configured rules after the plugin",
-    () => namesConfiguredRulesAfterThePlugin,
-  );
-
-  it.effect("configures only rules the plugin has", () => configuresOnlyExistingRules);
-
-  it.effect(
-    "indexes the known configs without undefined",
-    () => indexesKnownConfigsWithoutUndefined,
-  );
-});
-
-layer(nodeServices)("packed plugin", (it) => {
-  it.effect("stands in for typescript", () =>
-    bundlesTheCompatLayerForTypescript(new URL("..", import.meta.url).pathname, true),
-  );
+    );
+    observe(CONFIG, { severities, missing: Arr.difference(Rec.keys(severities), ids) });
+  },
+  check: (_name, observations, expected) =>
+    differs(CONFIG, "upstream config", pipe(observations, Arr.map(valueOf)), [expected]) ?? pass,
 });

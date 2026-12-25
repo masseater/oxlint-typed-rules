@@ -16,7 +16,9 @@ catalog:
   "@r_masseater/vpa-attw": 0.4.5
   "@effect/platform-node": 4.2.2
   "@effect/vitest": 4.2.2
+  "@tanstack/oracles": 0.0.11
   "@types/node": 26.6.12
+  fast-check: 4.11.1
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   size-limit: 14.3.0
   "@size-limit/file": 14.3.0
@@ -62,6 +64,8 @@ permissions:
   "@r_masseater/oxlint-typed-rules-tanstack":
     skills: true
   "@r_masseater/quinvaro":
+    skills: true
+  "@tanstack/oracles":
     skills: true
   fallow:
     skills: true
