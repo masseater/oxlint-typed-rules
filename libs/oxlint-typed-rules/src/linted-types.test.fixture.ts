@@ -65,18 +65,33 @@ const pairs = rule((context, report) => {
   };
 });
 
+const KINDS_OF_TYPES = [
+  "isUnion",
+  "isIntersection",
+  "isClass",
+  "isLiteral",
+  "isStringLiteral",
+  "isNumberLiteral",
+];
+
 const members = rule((context, report) => {
   const services = context.sourceCode.parserServices;
   const show = (value) =>
     typeof value === "object" ? value.negative + " " + value.base10Value : String(value);
+  const checker = services.program.getTypeChecker();
+  const isBuiltIn = ({ declarations }) =>
+    declarations.some((node) => services.program.isSourceFileDefaultLibrary(node.getSourceFile()));
   const describe = (type) => [
-    ...["isUnion", "isLiteral", "isStringLiteral", "isNumberLiteral"].filter((name) => type[name]()),
+    ...KINDS_OF_TYPES.filter((name) => type[name]()),
     ...["value", "intrinsicName"]
       .filter((name) => type[name] !== undefined)
       .map((name) => name + "=" + show(type[name])),
     ...["symbol", "aliasSymbol"]
       .filter((name) => type[name] !== undefined)
-      .map((name) => name + "=" + type[name].name),
+      .map((name) => name + "=" + type[name].name + (isBuiltIn(type[name]) ? " (built in)" : "")),
+    ...type
+      .getConstructSignatures()
+      .map((signature) => "new=" + checker.typeToString(signature.getReturnType())),
   ];
   return {
     VariableDeclarator: (node) =>
@@ -86,8 +101,10 @@ const members = rule((context, report) => {
 
 const files = rule((context, report) => ({
   Program: (node) => {
-    const found = context.sourceCode.parserServices.program.getSourceFiles();
-    report(node, found.map(({ fileName }) => fileName.split("/").at(-1)).sort().join(" "));
+    const { program } = context.sourceCode.parserServices;
+    const root = program.getCurrentDirectory() + "/";
+    const found = program.getSourceFiles().map(({ fileName }) => fileName.replace(root, ""));
+    report(node, found.sort().join(" "));
   },
 }));
 

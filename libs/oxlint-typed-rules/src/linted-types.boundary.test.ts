@@ -143,7 +143,7 @@ layer(nodeServicesLayer)("the program", (it) => {
           paths: ["src/a.ts"],
         });
 
-        expect(found).toStrictEqual(["src/a.ts a.ts b.mts c.jsx"]);
+        expect(found).toStrictEqual(["src/a.ts src/a.ts src/b.mts src/c.jsx"]);
       }),
     timeout(),
   );
