@@ -10,10 +10,10 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@r_masseater/msch": 0.204.0
+  "@r_masseater/msch": 0.212.0
   "@r_masseater/node-repo": 0.20.1
   "@r_masseater/quinvaro": 0.5.1
-  "@r_masseater/vpa-attw": 0.4.5
+  "@r_masseater/vpa-attw": 0.4.8
   "@effect/platform-node": 4.2.2
   "@effect/vitest": 4.2.2
   "@tanstack/oracles": 0.0.11
@@ -23,7 +23,6 @@ catalog:
   size-limit: 14.3.0
   "@size-limit/file": 14.3.0
   publint: 0.3.25
-  oxlint-tsgolint: 7.1.2000
   "@typescript-eslint/parser": 8.77.0
   "@typescript-eslint/types": 8.77.0
   "@typescript-eslint/typescript-estree": 8.77.0
@@ -68,14 +67,11 @@ minimumReleaseAgeExclude:
   - "@effect/*"
   - vite-plus
   - oxlint
-  - oxlint-tsgolint
-  - oxlint-plugin-eslint
   - oxfmt
   - tsrs
   - vitest
   - "@voidzero-dev/*"
   - "@oxlint/*"
-  - "@oxlint-tsgolint/*"
   - "@oxfmt/*"
   - "@oxc-project/*"
   - "@tsrs/*"
