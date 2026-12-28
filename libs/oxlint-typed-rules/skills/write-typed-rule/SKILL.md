@@ -1,6 +1,6 @@
 ---
 name: write-typed-rule
-description: Use when writing a new oxlint or `vp lint` rule that must know the TypeScript type or symbol of an expression, such as reporting a call by what its argument's type is rather than by its spelling, with @r_masseater/oxlint-typed-rules. Covers withTypeInformation, the context and parserServices it gives a rule, reading types through the TypeScript 7 (tsrs) checker, and the failures of an unwrapped rule. Enabling the TanStack, Drizzle or ESLint React rules that the sibling packages already port is a separate task.
+description: Use when writing a new oxlint or `vp lint` rule that must know the TypeScript type or symbol of an expression, such as reporting a call by what its argument's type is rather than by its spelling, with @r_masseater/oxlint-typed-rules. Covers withTypeInformation, the context and parserServices it gives a rule, reading types through the TypeScript 7 (tsrs) checker, and the failures of an unwrapped rule. Enabling the Drizzle rules that the sibling package already ports is a separate task.
 ---
 
 # write-typed-rule
