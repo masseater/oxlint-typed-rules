@@ -76,7 +76,7 @@ oracleProperty<Plan, Seen>({
   law: {
     statement:
       "The plugin has the name it is given, the upstream exports that create a visitor as its rules, and every upstream config with its severities, each rule named after the plugin instead of the upstream prefix. Of the entries of a flat config, the last one that sets a rule wins.",
-    authority: "libs/oxlint-typed-rules-tanstack/README.md",
+    authority: "libs/oxlint-typed-rules-drizzle/README.md",
     limits: "Three rules, and flat configs of up to three entries with up to four settings each.",
   },
   histories: {

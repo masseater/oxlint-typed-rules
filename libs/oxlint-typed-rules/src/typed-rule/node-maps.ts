@@ -107,35 +107,52 @@ const descend = (node: Node, range: Readonly<Range>): Node => {
   );
 };
 
-const namedBy = (type: string, innermost: Node): Node => {
+const outerNode = (type: string, innermost: Node): Option.Option<Node> => {
   const outerKinds = OUTER_KINDS[type] ?? [];
-  const isNamed = isSourceFile(innermost) || outerKinds.includes(innermost.kind);
-  if (!isNamed && outerKinds.includes(innermost.parent.kind)) {
-    return innermost.parent;
-  }
-  if (
-    BINDING_TYPES.has(type) &&
-    (isParameterDeclaration(innermost) || isVariableDeclaration(innermost))
-  ) {
-    return innermost.name;
-  }
-  return innermost;
-};
-
-const convertedAs = (node: Node): Option.Option<Node> => {
-  if (isParenthesizedExpression(node) || isComputedPropertyName(node)) {
-    return Option.some(node.expression);
-  }
-  if (isParenthesizedTypeNode(node)) {
-    return Option.some(node.type);
-  }
-  if (isLiteralTypeNode(node)) {
-    return Option.some(node.literal);
-  }
-  return Option.liftPredicate(node, Predicate.or(isParameterDeclaration, isBindingElement)).pipe(
-    Option.flatMapNullishOr(({ name }) => name),
+  return Option.liftPredicate(
+    innermost,
+    (node) => !isSourceFile(node) && !outerKinds.includes(node.kind),
+  ).pipe(
+    Option.map(({ parent }) => parent),
+    Option.filter(({ kind }) => outerKinds.includes(kind)),
   );
 };
+
+const bindingName = (type: string, innermost: Node): Option.Option<Node> =>
+  Option.liftPredicate(innermost, Predicate.or(isParameterDeclaration, isVariableDeclaration)).pipe(
+    Option.filter(() => BINDING_TYPES.has(type)),
+    Option.map(({ name }) => name),
+  );
+
+const namedBy = (type: string, innermost: Node): Node =>
+  outerNode(type, innermost).pipe(
+    Option.orElse(() => bindingName(type, innermost)),
+    Option.getOrElse(() => innermost),
+  );
+
+const wrappedExpression = (node: Node): Option.Option<Node> =>
+  Option.liftPredicate(node, Predicate.or(isParenthesizedExpression, isComputedPropertyName)).pipe(
+    Option.map(({ expression }) => expression),
+  );
+
+const wrappedType = (node: Node): Option.Option<Node> =>
+  Option.liftPredicate(node, isParenthesizedTypeNode).pipe(
+    Option.map(({ type }): Node => type),
+    Option.orElse(() =>
+      Option.liftPredicate(node, isLiteralTypeNode).pipe(Option.map(({ literal }) => literal)),
+    ),
+  );
+
+const declaredName = (node: Node): Option.Option<Node> =>
+  Option.liftPredicate(node, Predicate.or(isParameterDeclaration, isBindingElement)).pipe(
+    Option.flatMapNullishOr(({ name }) => name),
+  );
+
+const convertedAs = (node: Node): Option.Option<Node> =>
+  wrappedExpression(node).pipe(
+    Option.orElse(() => wrappedType(node)),
+    Option.orElse(() => declaredName(node)),
+  );
 
 const typeScriptNodes = (sourceFile: SourceFile): NodeMaps["toTypeScript"] => {
   const innermost: (node: RangedNode) => Node = Fn.memoize((node) => {

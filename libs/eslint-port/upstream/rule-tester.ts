@@ -2,7 +2,7 @@ import { Array, Boolean as Bool, Option, Predicate, String as Str, pipe } from "
 import type { Rule } from "vite-plus/lint/plugins";
 import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
 
-import { distinct } from "../src/test-cases.ts";
+import { distinct } from "./test-cases.ts";
 
 /** @hime5 eslint-port.test.upstream-rule-tester.test-case */
 type TestCase = OxlintRuleTester.ValidTestCase;

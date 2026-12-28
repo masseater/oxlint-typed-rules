@@ -4,7 +4,7 @@ Follow `mstyle`, a skill in the `mstyle` plugin of [masseater/agent-plugins](git
 
 Each workspace has its own AGENTS.md describing it and the rules that apply only there. Read it before changing that workspace.
 
-This repository holds the package that lets a rule of an oxlint JS plugin read TypeScript 7 type information, and one package per family of ESLint plugins that runs their rules on it. A private package holds what those ports share. [masseater/ecosystems](github:masseater/ecosystems) uses them only through npm.
+This repository holds the package that lets a rule of an oxlint JS plugin read TypeScript 7 type information, and one package that runs the rules of eslint-plugin-drizzle on it. A private package holds the parts that a port of an ESLint plugin needs. [masseater/ecosystems](github:masseater/ecosystems) uses them only through npm.
 
 ## Tech stack
 
