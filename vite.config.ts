@@ -28,7 +28,7 @@ export default defineConfig({
       "@typescript-eslint/typescript-estree",
       "@typescript-eslint/utils",
     ],
-    duplicates: { ignore: ["libs/oxlint-typed-rules-*/vite.config.ts"] },
+    duplication: { ignore: ["libs/oxlint-typed-rules-*/vite.config.ts"] },
   },
   run: { cache: { remote: { url: "https://task-cache.masseater.dev/projects" } } },
   skills: {
