@@ -31,7 +31,7 @@ catalog:
   eslint-plugin-drizzle: 0.2.3
 catalogs:
   stack:
-    "@effect/tsgo": 0.80.0
+    "@effect/tsgo": 0.81.1
     effect: 4.2.3
     fallow: 4.1.0
     fallow-type-aware: 4.1.0
