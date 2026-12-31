@@ -23,10 +23,10 @@ catalog:
   size-limit: 14.3.0
   "@size-limit/file": 14.3.0
   publint: 0.3.25
-  "@typescript-eslint/parser": 8.77.0
-  "@typescript-eslint/types": 8.77.0
-  "@typescript-eslint/typescript-estree": 8.77.0
-  "@typescript-eslint/utils": 8.77.0
+  "@typescript-eslint/parser": 8.78.0
+  "@typescript-eslint/types": 8.78.0
+  "@typescript-eslint/typescript-estree": 8.78.0
+  "@typescript-eslint/utils": 8.78.0
   eslint: 10.17.0
   eslint-plugin-drizzle: 0.2.3
 catalogs:
