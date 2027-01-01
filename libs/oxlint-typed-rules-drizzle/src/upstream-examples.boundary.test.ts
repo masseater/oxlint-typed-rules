@@ -3,7 +3,7 @@ import { layer } from "@effect/vitest";
 import { reportsAnUpstreamExample } from "@r_masseater/eslint-port/upstream-examples";
 import { Record as Rec } from "effect";
 
-import drizzle from "./index.ts";
+import { plugin as drizzle } from "./oxlint-typed-rules-drizzle.ts";
 
 import.meta.glob("../upstream/drizzle/tests/*.test.ts", { eager: true, query: "?examples" });
 
