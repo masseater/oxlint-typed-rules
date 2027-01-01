@@ -3,7 +3,7 @@ import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Record as Rec, pipe } from "effect";
 import type { configs } from "eslint-plugin-drizzle";
 
-import drizzle from "./index.ts";
+import { plugin as drizzle } from "./oxlint-typed-rules-drizzle.ts";
 
 /** @hime5 oxlint-typed-rules-drizzle.test.configs.checkpoint */
 const CONFIG = "config";
@@ -26,7 +26,7 @@ const valueOf = ({ value }: Observation): unknown => value;
 
 oracleProperty<ConfigName, unknown>({
   id: "oxlint-typed-rules-drizzle.configs",
-  owns: ["src/index.ts#plugin"],
+  owns: ["src/oxlint-typed-rules-drizzle.ts#plugin"],
   law: {
     statement:
       "The recommended and all configs both turn on the two rules of eslint-plugin-drizzle as errors, under the drizzle prefix, and the plugin has every rule that its configs turn on.",
