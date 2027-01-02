@@ -17,7 +17,6 @@ export const describe = Object.assign(
   },
 );
 
-/** @hime5 eslint-port.examples.test-api.it */
 export const it = Object.assign(
   (): void => {
     Fn.constVoid();
@@ -28,5 +27,4 @@ export const it = Object.assign(
   },
 );
 
-/** @hime5 eslint-port.examples.test-api.test */
 export const test = it;

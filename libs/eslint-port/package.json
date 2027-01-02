@@ -11,7 +11,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./packed-compat": "./src/packed-compat.ts",
+    "./packed-plugin": "./src/packed-plugin.ts",
     "./rule-modules": "./src/rule-modules.ts",
     "./skill-grading": "./src/skill-grading.ts",
     "./upstream-examples": "./src/upstream-examples/index.ts",
@@ -19,17 +19,15 @@
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
+    "@r_masseater/glossary": "catalog:",
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "@r_masseater/vpa-attw": "catalog:",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
-    "@typescript-eslint/types": "catalog:",
-    "@typescript-eslint/typescript-estree": "catalog:",
     "@typescript-eslint/utils": "catalog:",
     "effect": "catalog:stack",
     "fast-check": "catalog:",
-    "tsrs": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
   "engines": {

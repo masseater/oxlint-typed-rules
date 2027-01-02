@@ -1,5 +1,4 @@
 import { Array as Arr, BigInt as BigInt_, Option, pipe } from "effect";
-import { SyntaxKind } from "tsrs/ast";
 import type { Declaration } from "tsrs/ast";
 import { TypeFlags } from "tsrs/sync";
 import type {
@@ -20,11 +19,11 @@ export interface PseudoBigInt {
 /** @hime5 oxlint-typed-rules.compat-type.literal-value */
 export type LiteralValue = string | number | PseudoBigInt;
 
-/** @hime5 oxlint-typed-rules.compat-type.zero */
-const ZERO = 0n;
+/** @hime5 oxlint-typed-rules.compat-type.smallest-unsigned */
+const SMALLEST_UNSIGNED = 0n;
 
 const pseudoBigInt = (value: bigint): PseudoBigInt => ({
-  negative: value < ZERO,
+  negative: value < SMALLEST_UNSIGNED,
   base10Value: BigInt_.abs(value).toString(),
 });
 
@@ -60,19 +59,6 @@ const constituentsOf = (native: NativeType): readonly NativeType[] =>
   Option.liftPredicate(native, isUnionOrIntersection).pipe(
     Option.map((type) => type.getTypes()),
     Option.getOrElse((): readonly NativeType[] => []),
-  );
-
-/** @hime5 oxlint-typed-rules.compat-type.class-kinds */
-const CLASS_KINDS: ReadonlySet<SyntaxKind> = new Set([
-  SyntaxKind.ClassDeclaration,
-  SyntaxKind.ClassExpression,
-]);
-
-const isClassType = (native: NativeType): boolean =>
-  native.isClassOrInterface() &&
-  Option.fromNullishOr(native.getSymbol()).pipe(
-    Option.map(({ declarations }) => declarations),
-    Option.exists(Arr.some(({ kind }) => CLASS_KINDS.has(kind))),
   );
 
 /** @hime5 oxlint-typed-rules.compat-type.compat-signature */
@@ -200,10 +186,6 @@ export class CompatType implements LegacyType {
     );
     return this.#types;
   }
-
-  public readonly isIntersection = (): boolean => this.native.isIntersectionType();
-
-  public readonly isClass = (): boolean => isClassType(this.native);
 
   public readonly getSymbol = (): CompatSymbol | undefined => this.symbol;
 

@@ -1,3 +1,4 @@
+import { NODE_MODULES_DIRECTORY, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { toJson } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
@@ -13,7 +14,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import type { PlatformError, Scope } from "effect";
+import type { PlatformError } from "effect";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
@@ -121,54 +122,58 @@ const run = (
     }),
   );
 
-const oxlintBin = (
+const oxlintBin = Effect.fn(function* oxlintBin(
   root: string,
-): Effect.Effect<string, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* findOxlint() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const vitePlus = yield* fs.realPath(path.join(root, "node_modules", "vite-plus"));
-    return path.join(path.dirname(vitePlus), "oxlint", "bin", "oxlint");
-  });
+): Effect.fn.Return<string, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const vitePlus = yield* fs.realPath(path.join(root, NODE_MODULES_DIRECTORY, "vite-plus"));
+  return path.join(path.dirname(vitePlus), "oxlint", "bin", "oxlint");
+});
 
-const installPublishedPackage = (
+const installPublishedPackage = Effect.fn(function* installPublishedPackage(
   project: string,
   root: string,
-): Effect.Effect<void, PlatformError.PlatformError | Schema.SchemaError, Services> =>
-  Effect.gen(function* install() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const manifest = yield* fs
-      .readFileString(path.join(root, "package.json"))
-      .pipe(Effect.flatMap(decodeManifest));
-    const installed = path.join(project, "node_modules", manifest.name);
-    yield* fs.makeDirectory(installed, { recursive: true });
-    const installedManifest = toJson({
-      name: manifest.name,
-      type: "module",
-      exports: manifest.publishConfig.exports,
-    });
-    yield* fs.writeFileString(path.join(installed, "package.json"), installedManifest);
-    yield* fs.symlink(path.join(root, "dist"), path.join(installed, "dist"));
+): Effect.fn.Return<void, PlatformError.PlatformError | Schema.SchemaError, Services> {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const manifest = yield* fs
+    .readFileString(path.join(root, PACKAGE_JSON_FILE))
+    .pipe(Effect.flatMap(decodeManifest));
+  const installed = path.join(project, NODE_MODULES_DIRECTORY, manifest.name);
+  yield* fs.makeDirectory(installed, { recursive: true });
+  const installedManifest = toJson({
+    name: manifest.name,
+    type: "module",
+    exports: manifest.publishConfig.exports,
   });
+  yield* fs.writeFileString(path.join(installed, PACKAGE_JSON_FILE), installedManifest);
+  yield* fs.symlink(path.join(root, "dist"), path.join(installed, "dist"));
+});
+
+const writeIn = Effect.fn(function* writeIn(
+  project: string,
+  name: string,
+  text: string,
+): Effect.fn.Return<void, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const file = path.join(project, name);
+  yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+  yield* fs.writeFileString(file, text);
+});
 
 /** @stability experimental */
-export const writeProject = (
-  files: Readonly<Record<string, string>>,
-  packageDirectories: readonly string[],
-): Effect.Effect<string, GradeError, Services | Scope.Scope> =>
-  Effect.gen(function* writeFiles() {
+export const writeProject = Effect.fn(
+  function* writeProject(
+    files: Readonly<Record<string, string>>,
+    packageDirectories: readonly string[],
+  ) {
     const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
     const project = yield* fs.makeTempDirectoryScoped({ prefix: "oxlint-typed-rules-skill-" });
     yield* Effect.forEach(
       Rec.toEntries(files),
-      ([name, text]) =>
-        Effect.gen(function* writeFile() {
-          const file = path.join(project, name);
-          yield* fs.makeDirectory(path.dirname(file), { recursive: true });
-          yield* fs.writeFileString(file, text);
-        }),
+      ([name, text]) => writeIn(project, name, text),
       SEQUENTIAL,
     );
     yield* Effect.forEach(
@@ -177,7 +182,9 @@ export const writeProject = (
       SEQUENTIAL,
     );
     return project;
-  }).pipe(Effect.mapError(failedWith("could not write the project")));
+  },
+  Effect.mapError(failedWith("could not write the project")),
+);
 
 const placeOf = (diagnostic: Diagnostic): string =>
   pipe(
@@ -219,23 +226,22 @@ interface LintRun {
   readonly env?: Readonly<Record<string, string>>;
 }
 
-const lintDiagnostics = (
+const lintDiagnostics = Effect.fn(function* lintDiagnostics(
   project: string,
   { packageDirectory, paths, env = {} }: LintRun,
-): Effect.Effect<readonly Diagnostic[], GradeError, Services> =>
-  Effect.gen(function* lint() {
-    const bin = yield* oxlintBin(packageDirectory).pipe(
-      Effect.mapError(failedWith("oxlint is missing")),
-    );
-    const args = ["-c", CONFIG_FILE, "--threads=1", "--format", "json", ...paths];
-    const { stdout, stderr } = yield* run(bin, args, { cwd: project, env }).pipe(
-      Effect.mapError(failedWith("oxlint did not run")),
-    );
-    const report = yield* decodeReport(stdout).pipe(
-      Effect.mapError(() => failed(`oxlint did not lint: ${stdout}${stderr}`)),
-    );
-    return report.diagnostics;
-  });
+): Effect.fn.Return<readonly Diagnostic[], GradeError, Services> {
+  const bin = yield* oxlintBin(packageDirectory).pipe(
+    Effect.mapError(failedWith("oxlint is missing")),
+  );
+  const args = ["-c", CONFIG_FILE, "--threads=1", "--format", "json", ...paths];
+  const { stdout, stderr } = yield* run(bin, args, { cwd: project, env }).pipe(
+    Effect.mapError(failedWith("oxlint did not run")),
+  );
+  const report = yield* decodeReport(stdout).pipe(
+    Effect.mapError(() => failed(`oxlint did not lint: ${stdout}${stderr}`)),
+  );
+  return report.diagnostics;
+});
 
 const messageLine = (diagnostic: Diagnostic): string =>
   Bool.match(Str.startsWith(PLUGIN_FAILURE)(diagnostic.message), {
@@ -251,19 +257,18 @@ export const lintedMessages = (
   lintDiagnostics(project, lintRun).pipe(Effect.map(Arr.map(messageLine)));
 
 /** @stability experimental */
-export const lintedPlaces = (
+export const lintedPlaces = Effect.fn(function* lintedPlaces(
   project: string,
   plugins: readonly string[],
   packageDirectory: string,
-): Effect.Effect<readonly string[], GradeError, Services> =>
-  Effect.gen(function* lint() {
-    const diagnostics = yield* lintDiagnostics(project, { packageDirectory, paths: ["src"] });
-    const failures = failureLines(diagnostics);
-    if (Str.isNonEmpty(failures)) {
-      return yield* failed(`the plugin failed: ${failures}`);
-    }
-    return pipe(diagnostics, Arr.filter(watchedBy(plugins)), Arr.map(placeOf), Arr.dedupe);
-  });
+): Effect.fn.Return<readonly string[], GradeError, Services> {
+  const diagnostics = yield* lintDiagnostics(project, { packageDirectory, paths: ["src"] });
+  const failures = failureLines(diagnostics);
+  if (Str.isNonEmpty(failures)) {
+    return yield* failed(`the plugin failed: ${failures}`);
+  }
+  return pipe(diagnostics, Arr.filter(watchedBy(plugins)), Arr.map(placeOf), Arr.dedupe);
+});
 
 const sameMembers = (left: readonly string[], right: readonly string[]): boolean =>
   Arr.isReadonlyArrayEmpty(Arr.difference(left, right)) &&
@@ -283,29 +288,29 @@ export const expectPlaces = (
   });
 
 /** @stability experimental */
-export const writeConfig = (
-  project: string,
-  config: string,
-): Effect.Effect<void, GradeError, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* writeOxlintConfig() {
+export const writeConfig = Effect.fn(
+  function* writeConfig(project: string, config: string) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     yield* fs.writeFileString(path.join(project, CONFIG_FILE), config);
-  }).pipe(Effect.mapError(failedWith("could not write the oxlint config")));
+  },
+  Effect.mapError(failedWith("could not write the oxlint config")),
+);
 
 /** @stability experimental */
-export const lintConfigOf = (project: string): Effect.Effect<string, GradeError, Services> =>
-  Effect.gen(function* loadLint() {
-    const path = yield* Path.Path;
-    const url = yield* path
-      .toFileUrl(path.join(project, "lint.config.ts"))
-      .pipe(Effect.mapError(failedWith("lint.config.ts has no URL")));
-    const args = ["--input-type=module", "-e", LOAD_LINT, url.href];
-    const { stdout, stderr } = yield* run("node", args, { cwd: project }).pipe(
-      Effect.mapError(failedWith("lint.config.ts does not load")),
-    );
-    return `${stdout}${stderr}`;
-  });
+export const lintConfigOf = Effect.fn(function* lintConfigOf(
+  project: string,
+): Effect.fn.Return<string, GradeError, Services> {
+  const path = yield* Path.Path;
+  const url = yield* path
+    .toFileUrl(path.join(project, "lint.config.ts"))
+    .pipe(Effect.mapError(failedWith("lint.config.ts has no URL")));
+  const args = ["--input-type=module", "-e", LOAD_LINT, url.href];
+  const { stdout, stderr } = yield* run("node", args, { cwd: project }).pipe(
+    Effect.mapError(failedWith("lint.config.ts does not load")),
+  );
+  return `${stdout}${stderr}`;
+});
 
 const candidateText = (
   variable: string,
@@ -316,11 +321,11 @@ const candidateText = (
       Option.match({
         onNone: () => Effect.succeedNone,
         onSome: (file) =>
-          Effect.gen(function* readCandidate() {
-            const fs = yield* FileSystem.FileSystem;
-            const text = yield* fs.readFileString(file);
-            return Option.some(text);
-          }).pipe(Effect.mapError(failedWith(`could not read ${file}`))),
+          FileSystem.FileSystem.pipe(
+            Effect.flatMap((fs) => fs.readFileString(file)),
+            Effect.mapError(failedWith(`could not read ${file}`)),
+            Effect.asSome,
+          ),
       }),
     ),
   );

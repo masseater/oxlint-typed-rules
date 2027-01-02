@@ -115,7 +115,7 @@ Result: `vp lint` reports `serialize(no-stringify-collection)` on `JSON.stringif
 
 ### Use the narrow type surface, then `native` for the rest
 
-A type from `getTypeAtLocation` mirrors the old `typescript` API for what typescript-eslint rules read: `flags`, `symbol` and `getSymbol()`, `aliasSymbol`, `types`, `isUnion()`, `isIntersection()`, `isClass()`, `isLiteral()`, `isStringLiteral()`, `isNumberLiteral()`, `intrinsicName`, `value`, `getProperty(name)`, `getProperties()`, `getCallSignatures()` and `getConstructSignatures()`. As in `typescript`, the types `true` and `false` have an `intrinsicName` and no `value`, and `isLiteral()` is false for them. A symbol has `name`, `getName()`, `flags`, `declarations` and `getDeclarations()`. A signature has `declaration`, `parameters` and `getReturnType()`.
+A type from `getTypeAtLocation` mirrors the old `typescript` API for what typescript-eslint rules read: `flags`, `symbol` and `getSymbol()`, `aliasSymbol`, `types`, `isUnion()`, `isLiteral()`, `isStringLiteral()`, `isNumberLiteral()`, `intrinsicName`, `value`, `getProperty(name)`, `getProperties()`, `getCallSignatures()` and `getConstructSignatures()`. As in `typescript`, the types `true` and `false` have an `intrinsicName` and no `value`, and `isLiteral()` is false for them. A symbol has `name`, `getName()`, `flags`, `declarations` and `getDeclarations()`. A signature has `declaration`, `parameters` and `getReturnType()`.
 For anything else, use `type.native`, a `tsrs` `Type` with methods such as `isObjectType()`, `isTypeParameter()` and `isTemplateLiteralType()`, together with `services.program.native.checker`:
 
 ```ts
@@ -156,7 +156,7 @@ export const unwrapped = {
 };
 ```
 
-oxlint sets `parserServices` to `{}`, so every file fails with `Error running JS plugin ... TypeError: services.getTypeAtLocation is not a function`, and the rule reports nothing. Wrap every rule that reads `parserServices` with `withTypeInformation` (see [typed-rule.ts](../../src/typed-rule/typed-rule.ts)).
+oxlint sets `parserServices` to `{}`, so every file fails with `Error running JS plugin ... TypeError: services.getTypeAtLocation is not a function`, and the rule reports nothing. Wrap every rule that reads `parserServices` with `withTypeInformation` (see [typed-rule.ts](../../src/typed-rule.ts)).
 
 ### HIGH: Calling `typescript` or `tsrs` type methods on the compat type
 
@@ -178,8 +178,8 @@ A union such as `Map<string, number> | undefined` has no symbol, so `getSymbol()
 
 ## 出典
 
-- [typed-rule.ts](../../src/typed-rule/typed-rule.ts)
-- [parser-services.ts](../../src/typed-rule/parser-services.ts), [node-maps.ts](../../src/typed-rule/node-maps.ts)
+- [typed-rule.ts](../../src/typed-rule.ts)
+- [parser-services.ts](../../src/parser-services.ts), [node-maps.ts](../../src/node-maps.ts)
 - [placement.ts](../../src/placement.ts), [projects.ts](../../src/projects.ts)
 - [compat.ts](../../src/compat.ts), [compat-type.ts](../../src/compat-type.ts), [compat-symbol.ts](../../src/compat-symbol.ts)
 - [index.ts](../../src/index.ts)

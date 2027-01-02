@@ -4,4 +4,4 @@ export {
   typedRules,
   withOptionalTypeInformation,
   withTypeInformation,
-} from "#/typed-rule/index.ts";
+} from "./typed-rule.ts";

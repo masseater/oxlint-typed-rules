@@ -1,4 +1,4 @@
-import { Cause, Console, Context, Effect, Exit, Layer, Option, Tracer } from "effect";
+import { Cause, Console, Context, Effect, Exit, Layer, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { OtlpSerialization, OtlpTracer } from "effect/observability";
 
@@ -14,7 +14,12 @@ const tracing = OtlpTracer.layerFromConfig({
   resource: { serviceName: "oxlint-typed-rules" },
 }).pipe(Layer.provide(OtlpSerialization.layerJson), Layer.provide(FetchHttpClient.layer));
 
-const recordSpan = (tracer: Tracer.Tracer, { fileName, startTime, endTime }: Opening): void => {
+const recordSpan = Effect.fnUntraced(function* recordSpan({
+  fileName,
+  startTime,
+  endTime,
+}: Opening) {
+  const tracer = yield* Effect.tracer;
   const span = tracer.span({
     name: "oxlint-typed-rules.open-file",
     parent: Option.none(),
@@ -27,18 +32,15 @@ const recordSpan = (tracer: Tracer.Tracer, { fileName, startTime, endTime }: Ope
   });
   span.attribute("fileName", fileName);
   span.end(endTime, Exit.void);
-};
+});
 
 export const exportOpenings = (openings: readonly Opening[]): Effect.Effect<void> =>
-  Effect.scoped(
-    Effect.gen(function* exportSpans() {
-      const context = yield* Layer.build(tracing);
-      const tracer = Context.get(context, Tracer.Tracer);
-      for (const opening of openings) {
-        recordSpan(tracer, opening);
-      }
-    }),
+  Layer.effectDiscard(
+    Effect.forEach(openings, recordSpan, { concurrency: "unbounded", discard: true }),
   ).pipe(
+    Layer.provide(tracing),
+    Layer.build,
+    Effect.scoped,
     Effect.catchCause((cause) =>
       Console.error(`Could not export the traces of oxlint-typed-rules: ${Cause.pretty(cause)}`),
     ),

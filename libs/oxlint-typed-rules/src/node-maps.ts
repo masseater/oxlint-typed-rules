@@ -66,18 +66,18 @@ const PART_TYPES: ReadonlySet<string> = new Set([
   "TSTypeParameterInstantiation",
 ]);
 
-const isEsTreeNode = (value: unknown): value is MappedNode =>
-  Predicate.hasProperty(value, "type") &&
-  Predicate.isString(value.type) &&
-  Predicate.hasProperty(value, "range") &&
-  Arr.isArray(value.range);
-
 const nodesAt = (node: RangedNode, key: string): readonly MappedNode[] =>
   Option.liftPredicate(node, Predicate.hasProperty(key)).pipe(
     Option.map((owner) => owner[key]),
     Option.toArray,
     Arr.flatMap((value) => Arr.ensure(value)),
-    Arr.filter(isEsTreeNode),
+    Arr.filter(
+      (value): value is MappedNode =>
+        Predicate.hasProperty(value, "type") &&
+        Predicate.isString(value.type) &&
+        Predicate.hasProperty(value, "range") &&
+        Arr.isArray(value.range),
+    ),
   );
 
 const covers = (node: Node, [start, end]: Readonly<Range>): boolean =>
@@ -164,7 +164,7 @@ const typeScriptNodes = (sourceFile: SourceFile): NodeMaps["toTypeScript"] => {
   });
 
   return Fn.memoize((node) => {
-    if (!isEsTreeNode(node)) {
+    if (!Predicate.hasProperty(node, "type") || !Predicate.isString(node.type)) {
       return innermost(node);
     }
     if (node.type === "Program") {

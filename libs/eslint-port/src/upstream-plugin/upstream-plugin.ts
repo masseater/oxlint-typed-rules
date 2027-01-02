@@ -13,13 +13,12 @@ import type { CreateRule, Plugin } from "vite-plus/lint/plugins";
 
 import { rulesOf } from "./config-rules.ts";
 
-const Severities: Schema.Literals<readonly ["error", "warn", "off"]> = Schema.Literals([
-  "error",
-  "warn",
-  "off",
-]);
+/** @hime5 eslint-port.upstream-plugin.severities */
+const SEVERITIES = ["error", "warn", "off"] as const;
 
-export type Severity = typeof Severities.Type;
+export type Severity = (typeof SEVERITIES)[number];
+
+const isSeverity = Schema.is(Schema.Literals(SEVERITIES));
 
 /** @hime5 eslint-port.upstream-plugin.config */
 export interface Config {
@@ -41,8 +40,12 @@ export type RulesOf = (
   rules: Readonly<Record<string, unknown>>,
 ) => Readonly<Record<string, CreateRule>>;
 
-const isRule = (rule: unknown): rule is CreateRule =>
-  Predicate.hasProperty(rule, "create") && Predicate.isFunction(rule.create);
+const isRule = Schema.is(
+  Schema.declare(
+    (rule): rule is CreateRule =>
+      Predicate.hasProperty(rule, "create") && Predicate.isFunction(rule.create),
+  ),
+);
 
 export const plainRules: RulesOf = Rec.filter(isRule);
 
@@ -54,7 +57,7 @@ export const severitiesOf = (config: unknown): Readonly<Record<string, Severity>
     Arr.flatMap((entry) => Option.toArray(rulesOf(entry))),
     Arr.flatMap(Rec.toEntries),
     Rec.fromEntries,
-    Rec.filter(Schema.is(Severities)),
+    Rec.filter(isSeverity),
   );
 
 const configOf =

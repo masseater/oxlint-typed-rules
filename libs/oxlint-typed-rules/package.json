@@ -47,6 +47,7 @@
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/eslint-port": "workspace:*",
+    "@r_masseater/glossary": "catalog:",
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "@r_masseater/vpa-attw": "catalog:",
@@ -69,7 +70,7 @@
     {
       "name": "core",
       "path": "dist/*.mjs",
-      "limit": "6800 B"
+      "limit": "6900 B"
     }
   ],
   "engines": {

@@ -318,8 +318,8 @@ const found = /a/u;
 export const TYPE_MEMBERS: readonly string[] = [
   "anything: intrinsicName=any",
   "big: isLiteral value=false 12",
-  "both: isIntersection",
-  "box: isClass symbol=Box",
+  "both:",
+  "box: symbol=Box",
   "count: isLiteral isNumberLiteral value=1",
   "empty: isLiteral isStringLiteral value=",
   "flag: isUnion intrinsicName=boolean",

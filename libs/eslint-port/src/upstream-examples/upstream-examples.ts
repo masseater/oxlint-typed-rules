@@ -1,20 +1,10 @@
 import { strictEqual } from "@effect/vitest/utils";
-import {
-  Array as Arr,
-  Effect,
-  Option,
-  Predicate,
-  Record as Rec,
-  Result,
-  Schema,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, Option, Predicate, Record as Rec, Schema, pipe } from "effect";
 import type { Rule } from "vite-plus/lint/plugins";
 import type { RuleTester } from "vite-plus/lint/plugins-dev";
 
-import { testImmediately } from "#/immediate-rule-tester.ts";
-
-import { recordedRuns } from "./rule-tester.ts";
+import { testImmediately } from "./immediate-rule-tester.ts";
+import { recordedRuns } from "./recorded-runs.ts";
 
 /** @hime5 eslint-port.upstream-examples.rules */
 type Rules = Readonly<Record<string, Rule>>;
@@ -49,36 +39,37 @@ const examplesOf = ({ meta }: Rule): readonly Example[] =>
 
 const reports =
   (rule: Rule) =>
-  ({ config, testCase }: Example): boolean =>
-    Result.isSuccess(
-      Result.try(() => {
-        testImmediately({ config, rule, tests: { valid: [], invalid: [testCase] } });
-      }),
+  ({ config, testCase }: Example): Effect.Effect<boolean> =>
+    testImmediately({ config, rule, tests: { valid: [], invalid: [testCase] } }).pipe(
+      Effect.isSuccess,
     );
 
-const verdictOn = (packedRule: Rule, examples: readonly Example[]): Verdict => {
+const verdictOn = Effect.fnUntraced(function* verdictOn(
+  packedRule: Rule,
+  examples: readonly Example[],
+): Effect.fn.Return<Verdict> {
   if (Arr.isReadonlyArrayEmpty(examples)) {
     return "has no example";
   }
-  if (pipe(examples, Arr.some(reports(packedRule)))) {
+  const reported = yield* Effect.findFirst(examples, reports(packedRule));
+  if (Option.isSome(reported)) {
     return "reports an example";
   }
   return "reports no example";
-};
+});
 
 /** @stability experimental */
-export const reportsAnUpstreamExample = (
+export const reportsAnUpstreamExample = Effect.fn(function* reportsAnUpstreamExample(
   packedPlugin: string,
   rules: Rules,
   name: string,
-): Effect.Effect<void, Schema.SchemaError> =>
-  Effect.gen(function* checkUpstreamExamples() {
-    const imported: unknown = yield* Effect.promise(() => import(packedPlugin));
-    const packed = yield* Schema.decodeUnknownEffect(PackedPlugin)(imported);
-    const verdict = Option.zipWith(
-      Rec.get(packed.default.rules, name),
-      Rec.get(rules, name),
-      (packedRule, rule) => verdictOn(packedRule, examplesOf(rule)),
-    );
-    strictEqual(Option.getOrNull(verdict), "reports an example" satisfies Verdict);
-  });
+): Effect.fn.Return<void, Schema.SchemaError> {
+  const imported: unknown = yield* Effect.promise(() => import(packedPlugin));
+  const packed = yield* Schema.decodeUnknownEffect(PackedPlugin)(imported);
+  const verdict = yield* Option.zipWith(
+    Rec.get(packed.default.rules, name),
+    Rec.get(rules, name),
+    (packedRule, rule) => verdictOn(packedRule, examplesOf(rule)),
+  ).pipe(Effect.transposeOption);
+  strictEqual(Option.getOrNull(verdict), "reports an example" satisfies Verdict);
+});

@@ -4,14 +4,9 @@ import { defineConfig } from "vite-plus";
 import { upstreamPlugins } from "./upstream/modules.ts";
 
 export default defineConfig({
-  msch: {
+  presets: {
     oracles: true,
-    publish: { installSize: "0 B" },
-    devDependencies: {
-      "上流の ESLint プラグインのコードが eslint の型を読む": {
-        dependencies: ["eslint"],
-      },
-    },
+    "published-library": { installSize: "0 B" },
   },
   run: {
     tasks: { ...portTasks(), verify: { command: [], dependsOn: ["size"] } },

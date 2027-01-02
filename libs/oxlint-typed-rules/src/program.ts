@@ -1,3 +1,4 @@
+import { once } from "@r_masseater/quinvaro";
 import { Result } from "effect";
 import type { SourceFile } from "tsrs/ast";
 
@@ -12,23 +13,23 @@ export interface FileProgram {
   readonly sourceFile: SourceFile;
 }
 
-/** @hime5 oxlint-typed-rules.program.running */
-const running: { projects?: Projects } = {};
+class Running {
+  #projects = new Projects();
 
-const currentProjects = (): Projects => {
-  running.projects ??= new Projects();
-  return running.projects;
-};
+  public programOf(file: LintedFile): FileProgram {
+    const { project, sourceFile } = Result.try(() => this.#projects.load(file)).pipe(
+      Result.getOrElse((failure) => {
+        if (this.#projects.isAnswering()) {
+          throw failure;
+        }
+        this.#projects = new Projects();
+        return this.#projects.load(file);
+      }),
+    );
+    return { program: internProgram(project), sourceFile };
+  }
+}
 
-export const programOf = (file: LintedFile): FileProgram => {
-  const { project, sourceFile } = Result.try(() => currentProjects().load(file)).pipe(
-    Result.getOrElse((failure) => {
-      if (currentProjects().isAnswering()) {
-        throw failure;
-      }
-      running.projects = new Projects();
-      return running.projects.load(file);
-    }),
-  );
-  return { program: internProgram(project), sourceFile };
-};
+const running = once(() => new Running());
+
+export const programOf = (file: LintedFile): FileProgram => running().programOf(file);
