@@ -4,9 +4,9 @@ import * as attw from "@r_masseater/vpa-attw/module";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: {
+  presets: {
     oracles: true,
-    publish: { installSize: "0 B" },
+    "published-library": { installSize: "0 B" },
   },
   run: {
     tasks: {
@@ -25,7 +25,6 @@ export default defineConfig({
       experimental: { attachDebugInfo: "none" },
       treeshake: {
         propertyReadSideEffects: false,
-        manualPureFunctions: ["Function", "Schema", "pipe"],
       },
     },
     deps: {

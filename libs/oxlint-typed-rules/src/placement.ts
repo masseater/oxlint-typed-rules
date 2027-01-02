@@ -1,3 +1,4 @@
+import { TSCONFIG_FILE } from "@r_masseater/glossary";
 import { ancestors, join, toPosix } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
@@ -15,7 +16,7 @@ export interface Configs {
 }
 
 /** @hime5 oxlint-typed-rules.placement.config-files */
-const CONFIG_FILES = ["tsconfig.json", "jsconfig.json"];
+const CONFIG_FILES = [TSCONFIG_FILE, "jsconfig.json"];
 
 const configsAbove = (fileName: string): readonly string[] =>
   pipe(

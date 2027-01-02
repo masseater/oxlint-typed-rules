@@ -67,8 +67,6 @@ const pairs = rule((context, report) => {
 
 const KINDS_OF_TYPES = [
   "isUnion",
-  "isIntersection",
-  "isClass",
   "isLiteral",
   "isStringLiteral",
   "isNumberLiteral",

@@ -1,3 +1,4 @@
+import { DECLARATION_EXTENSIONS } from "@r_masseater/glossary";
 import { endsWithAny } from "@r_masseater/quinvaro";
 import { Array as Arr, Function as Fn, Option, pipe, String as Str } from "effect";
 import type { CallExpression, Node, SourceFile, TypeNode } from "tsrs/ast";
@@ -84,7 +85,7 @@ const compatChecker = (project: Project, checker: Checker): CompatChecker => ({
   typeToString: (type) => checker.typeToString(type.native),
 });
 
-const isDeclarationFile = endsWithAny([".d.ts", ".d.mts", ".d.cts"]);
+const isDeclarationFile = endsWithAny(DECLARATION_EXTENSIONS);
 
 const isOwnSourceFile = (fileName: string): boolean =>
   !Str.includes("/node_modules/")(fileName) && !isDeclarationFile(fileName);

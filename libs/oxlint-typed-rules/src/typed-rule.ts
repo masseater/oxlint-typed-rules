@@ -1,3 +1,4 @@
+import { SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
 import { hasExtension } from "@r_masseater/quinvaro";
 import { Function as Fn, Option, Predicate, Record, pipe } from "effect";
 import type { Context, CreateRule, RuleMeta, Visitor } from "vite-plus/lint/plugins";
@@ -25,21 +26,7 @@ export const isTypedRule = <Rule>(rule: Rule): rule is OptionallyTypedRule & Rul
   Predicate.hasProperty(rule, "create") &&
   Predicate.isFunction(rule.create);
 
-const isContextWith = <Services>(value: unknown): value is ContextWith<Services> =>
-  Predicate.hasProperty(value, "report") &&
-  Predicate.hasProperty(value, "sourceCode") &&
-  Predicate.hasProperty(value.sourceCode, "parserServices");
-
-const isTypeScriptName = hasExtension([
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".cts",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
-]);
+const isTypeScriptName = hasExtension(SCRIPT_EXTENSIONS);
 
 const hasTypes = ({ filename }: Pick<Context, "filename">): boolean => isTypeScriptName(filename);
 
@@ -58,7 +45,10 @@ const contextWith = <Services>(
   });
   return Option.liftPredicate(
     inheriting(context, "sourceCode", { value: sourceCode }),
-    isContextWith<Services>,
+    (value): value is ContextWith<Services> =>
+      Predicate.hasProperty(value, "report") &&
+      Predicate.hasProperty(value, "sourceCode") &&
+      Predicate.hasProperty(value.sourceCode, "parserServices"),
   ).pipe(Option.getOrThrowWith(() => new TypeError("The rule context has no source code.")));
 };
 

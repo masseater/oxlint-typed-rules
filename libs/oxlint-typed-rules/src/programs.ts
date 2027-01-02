@@ -1,3 +1,4 @@
+import { JSON_EXTENSION, TSCONFIG_FILE } from "@r_masseater/glossary";
 import { join } from "@r_masseater/quinvaro";
 import { Array as Arr, Function as Fn, Option, Predicate, String as Str, pipe } from "effect";
 import { createFileSystem } from "tsrs/fs";
@@ -28,10 +29,10 @@ const optionsOutside = Fn.memoize((api: API): RawCompilerOptions => {
 });
 
 const configFileOf = (reference: string): string => {
-  if (Str.endsWith(".json")(reference)) {
+  if (Str.endsWith(JSON_EXTENSION)(reference)) {
     return reference;
   }
-  return join(reference)("tsconfig.json");
+  return join(reference)(TSCONFIG_FILE);
 };
 
 const createdIn = (snapshot: Snapshot): Project =>

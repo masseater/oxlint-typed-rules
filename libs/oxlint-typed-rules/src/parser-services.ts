@@ -2,13 +2,12 @@ import { Option } from "effect";
 import type { Node } from "tsrs/ast";
 import type { Context } from "vite-plus/lint/plugins";
 
-import type { CompatSymbol } from "#/compat-symbol.ts";
-import type { CompatType } from "#/compat-type.ts";
-import type { CompatProgram } from "#/compat.ts";
-import { programOf } from "#/program.ts";
-
+import type { CompatSymbol } from "./compat-symbol.ts";
+import type { CompatType } from "./compat-type.ts";
+import type { CompatProgram } from "./compat.ts";
 import { nodeMaps } from "./node-maps.ts";
 import type { MappedNode, RangedNode } from "./node-maps.ts";
+import { programOf } from "./program.ts";
 
 /** @hime5 oxlint-typed-rules.parser-services.parser-services */
 export interface ParserServices {

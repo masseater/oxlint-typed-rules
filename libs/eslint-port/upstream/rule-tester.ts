@@ -4,12 +4,6 @@ import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
 
 import { distinct } from "./test-cases.ts";
 
-/** @hime5 eslint-port.test.upstream-rule-tester.test-case */
-type TestCase = OxlintRuleTester.ValidTestCase;
-
-/** @hime5 eslint-port.test.upstream-rule-tester.test-cases */
-export type TestCases = OxlintRuleTester.TestCases;
-
 /** @hime5 eslint-port.test.upstream-rule-tester.hook */
 export type Hook = (fn: () => void) => void;
 
@@ -33,7 +27,7 @@ const JSX_FILENAME = "react.tsx";
 /** @hime5 eslint-port.test.upstream-rule-tester.ts-filename */
 const TS_FILENAME = "file.ts";
 
-const parserOptionsOf = (config: UpstreamConfig | TestCase): Option.Option<UpstreamParserOptions> =>
+const parserOptionsOf = (config: UpstreamConfig | OxlintRuleTester.ValidTestCase): Option.Option<UpstreamParserOptions> =>
   Option.fromNullishOr(config.languageOptions).pipe(
     Option.flatMap(({ parserOptions }) => Option.fromNullishOr(parserOptions)),
   );
@@ -44,7 +38,7 @@ const isJsx = (parserOptions: Option.Option<UpstreamParserOptions>): boolean =>
     Option.exists(({ jsx }) => jsx === true),
   );
 
-const defaultFilename = (config: UpstreamConfig, testCase: TestCase): string =>
+const defaultFilename = (config: UpstreamConfig, testCase: OxlintRuleTester.ValidTestCase): string =>
   Bool.match(isJsx(parserOptionsOf(testCase)) || isJsx(parserOptionsOf(config)), {
     onTrue: () => JSX_FILENAME,
     onFalse: () => TS_FILENAME,
@@ -57,7 +51,7 @@ const locatedIn = (rootDirectory: string, filename: string): string =>
 
 const located =
   (config: UpstreamConfig) =>
-  <Case extends TestCase>(testCase: Case): Case => {
+  <Case extends OxlintRuleTester.ValidTestCase>(testCase: Case): Case => {
     const filename = Option.getOrElse(Option.fromNullishOr(testCase.filename), () =>
       defaultFilename(config, testCase),
     );
@@ -73,10 +67,10 @@ const located =
     };
   };
 
-const isTestCase = (testCase: TestCase | string): testCase is TestCase =>
+const isTestCase = (testCase: OxlintRuleTester.ValidTestCase | string): testCase is OxlintRuleTester.ValidTestCase =>
   !Predicate.isString(testCase);
 
-const asTestCase = (testCase: TestCase | string): TestCase =>
+const asTestCase = (testCase: OxlintRuleTester.ValidTestCase | string): OxlintRuleTester.ValidTestCase =>
   Option.match(Option.liftPredicate(testCase, Predicate.isString), {
     onNone: () => Option.getOrThrow(Option.liftPredicate(testCase, isTestCase)),
     onSome: (code) => ({ code }),
@@ -119,7 +113,7 @@ export class RuleTester {
     this.#config = config;
   }
 
-  public run(name: string, rule: Rule, tests: TestCases): void {
+  public run(name: string, rule: Rule, tests: OxlintRuleTester.TestCases): void {
     const locate = located(this.#config);
     this.#tester.run(name, rule, {
       valid: pipe(tests.valid, Array.map(asTestCase), Array.map(locate), distinct),
